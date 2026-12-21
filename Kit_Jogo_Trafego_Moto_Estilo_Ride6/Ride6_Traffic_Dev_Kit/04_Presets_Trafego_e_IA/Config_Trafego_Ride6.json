@@ -1,0 +1,24 @@
+{
+  "trafego_e_ia": {
+    "largura_faixa_m": 3.5,
+    "largura_corredor_lane_splitting_m": 1.1,
+    "distancia_min_seguimento_m": 12.0,
+    "raio_despawn_atras_m": 140.0,
+    "raio_spawn_frente_m": 260.0,
+    "lods_recomendados": {
+      "moto_jogador": "LOD0 (alto detalhe, partes móveis)",
+      "veiculos_0_a_60m": "LOD1 (médio detalhe, faróis/lanternas ativos)",
+      "veiculos_alem_60m": "LOD2/Impostor (baixo custo, sem interior)"
+    }
+  },
+  "shaders_ride6_trafego": {
+    "pintura_clear_coat": {
+      "metallic": 0.75,
+      "roughness": 0.28,
+      "clear_coat": 1.0,
+      "clear_coat_roughness": 0.04
+    },
+    "asfalto_seco_roughness_mult": 0.85,
+    "asfalto_molhado_roughness_mult": 0.15
+  }
+}
