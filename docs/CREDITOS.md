@@ -23,3 +23,7 @@ Novas peças, fachadas, materiais e vegetação procedurais criados no projeto. 
 ## Versão 23
 
 Novos detalhes das motos, Brisa GT, demais veículos, roupas, placas e mobiliário criados em código no projeto. Referências visuais do [entorno da JK](https://street-view.io/s/-23.59135,-46.68176) e da [ciclovia da Faria Lima](https://street-view.io/s/-23.58180,-46.68420). O desenho viário é uma interpretação compacta. Não foram adicionados recursos externos nem chamadas a serviços de mapas.
+
+## Acabamento fotorrealista e loading
+
+`src/fotorrealismo.js` adiciona tone mapping ACES, exposição por clima, sombras mais definidas e vinheta/grão de lente (desligados em Baixo). A tela de loading mostra o progresso do carregamento e reaparece ao pressionar PILOTAR. Os vídeos e sites de referência não puderam ser acessados e nenhum asset de terceiros foi incorporado; apenas os recursos CC0 já listados acima são usados.

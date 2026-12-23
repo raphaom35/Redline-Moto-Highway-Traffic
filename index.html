@@ -26,6 +26,26 @@
 #chooseBike:disabled{opacity:.45}
 @media(max-aspect-ratio:5/4){#dealer:not([hidden]){align-items:flex-end;padding:3vw}#dealer article{width:100%;padding:16px}#dealer h2{margin:6px 0}#dealer p{margin:5px 0}}
 </style>
+<style>
+#lens{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 58%,#00000052 100%);mix-blend-mode:multiply}
+#lens::after{content:"";position:absolute;inset:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+#lens[data-q="0"]{display:none}
+#hud,#cover{z-index:2}
+#loading{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 60%,#1b2b42,#05080f 75%);transition:opacity .7s ease,visibility .7s}
+#loading.done{opacity:0;visibility:hidden;pointer-events:none}
+#loading h1{margin:0;font-size:clamp(44px,9vw,96px)}
+#loading small{letter-spacing:4px}
+#loadBar{width:min(360px,70vw);height:4px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+#loadBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ed4926,#ffb36b);transition:width .35s ease}
+#loadTip{min-height:1.4em;color:#9fb4c6;font-size:13px;text-align:center;padding:0 6vw}
+</style>
+<div id="loading" role="status" aria-live="polite"><small>BR • COSTA SUL</small><h1>RED<em>LINE</em></h1><div id="loadBar"><i></i></div><small id="loadPct">CARREGANDO 0%</small><div id="loadTip"></div></div>
+<script>
+const loadTips=['Respire fundo. A estrada é longa.','Capacete afivelado, pneus aquecidos.','Fim de tarde na Faria Lima: luz dourada e asfalto quente.','Chuva molha a pista: antecipe a frenagem.','Tab abre o mapa de São Paulo.']
+function loadStep(p,t){const l=document.getElementById('loading');if(!l)return;l.querySelector('i').style.width=p+'%';document.getElementById('loadPct').textContent=(t||'CARREGANDO')+' '+p+'%';document.getElementById('loadTip').textContent=loadTips[Math.floor(p/21)%loadTips.length]}
+function loadDone(){loadStep(100,'PRONTO');setTimeout(()=>document.getElementById('loading').classList.add('done'),350)}
+loadStep(4)
+</script>
 <section id="dealer" hidden aria-label="Concessionária">
 <article><small>CENTRO　/　REDLINE MOTORS</small><h2 id="offer"></h2>
 <p id="wallet"></p><button onclick="dealerCommand(14)" aria-label="Anterior">←</button>
@@ -75,4 +95,4 @@
 <p>Conecte o DualSense para usar os comandos diretamente. X inicia, R2 acelera, L2 freia e Options pausa. Em movimento, puxe o analógico esquerdo para baixo para dar grau ou empurre para cima com L2 para fazer RL. Volte ao centro para pousar.</p><button id="adaptive">Conectar DualSense • Bluetooth / USB</button> <small>Experimental</small> <button id="pulse" disabled>Testar vibração</button><p id="axes"></p><p id="device"></p><div id="bindings"></div></details>
 <small>EM MOVIMENTO • ANALÓGICO ESQUERDO<br>↓ GRAU　 ↑ + L2 RL　 CENTRO • POUSAR<br>TAB • MAPA　 D NO MAPA • ENTREGAS<br>M • MIRANTE EM SÃO PAULO<br>R3 OU V • FRENTE NA MANOBRA<br>G + W • GRAU　 F + S • RL<br>W S • ACELERAR / FREAR　 A D • VIRAR<br>ESPAÇO • FREIO TRASEIRO　 C • CÂMERA<br>Q E • MARCHAS　 V • RETROVISÃO　 P • PAUSA</small>
 </main></div>
-<script src="vendor/build/three.min.js"></script><script src="src/textures.js"></script><script src="src/pista.js"></script><script src="src/dia.js"></script><script src="src/world.js"></script><script src="src/raio.js"></script><script src="src/pedra.js"></script><script src="src/outono.js"></script><script src="src/serra.js"></script><script src="src/quadras.js"></script><script src="src/cidade.js"></script><script src="src/desgaste.js"></script><script src="src/route.js"></script><script src="src/impact.js"></script><script src="src/fall.js"></script><script src="src/dualsense.js"></script><script src="src/dynamics.js"></script><script src="src/mirrors.js"></script><script src="src/nove.js"></script><script src="src/ibirapuera.js"></script><script src="src/tiete.js"></script><script src="src/pinheiros.js"></script><script src="src/aurora.js"></script><script src="src/oeste.js"></script><script src="src/elva-local.js"></script><script src="src/avenida.js"></script><script src="src/jardins.js"></script><script src="src/jk.js"></script><script src="src/dispatch.js"></script><script src="src/central.js"></script><script src="src/market.js"></script><script src="src/atlas.js"></script><script src="src/walk.js"></script><script src="src/paulista.js"></script><script src="src/atelier.js"></script><script src="src/game.js"></script></html>
+<script src="vendor/build/three.min.js"></script><script src="src/textures.js"></script><script src="src/pista.js"></script><script src="src/dia.js"></script><script src="src/world.js"></script><script src="src/fotorrealismo.js"></script><script>loadStep(22)</script><script src="src/raio.js"></script><script src="src/pedra.js"></script><script src="src/outono.js"></script><script>loadStep(40)</script><script src="src/serra.js"></script><script src="src/quadras.js"></script><script src="src/cidade.js"></script><script src="src/desgaste.js"></script><script src="src/route.js"></script><script src="src/impact.js"></script><script src="src/fall.js"></script><script>loadStep(58)</script><script src="src/dualsense.js"></script><script src="src/dynamics.js"></script><script src="src/mirrors.js"></script><script src="src/nove.js"></script><script src="src/ibirapuera.js"></script><script src="src/tiete.js"></script><script src="src/pinheiros.js"></script><script src="src/aurora.js"></script><script src="src/oeste.js"></script><script src="src/elva-local.js"></script><script src="src/avenida.js"></script><script>loadStep(76)</script><script src="src/jardins.js"></script><script src="src/jk.js"></script><script src="src/dispatch.js"></script><script src="src/central.js"></script><script src="src/market.js"></script><script src="src/atlas.js"></script><script src="src/walk.js"></script><script src="src/paulista.js"></script><script src="src/atelier.js"></script><script src="src/game.js"></script><script>loadStep(94);requestAnimationFrame(()=>requestAnimationFrame(loadDone))</script></html>

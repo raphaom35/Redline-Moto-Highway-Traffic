@@ -110,7 +110,15 @@ function start(){
  flash(['Passe raspando acima de 60 km/h','1 km em 30 s • +20 s por trecho','Explore a costa','Passe 3 carros • raspe 2 vezes • chegue a 5 km','2 km em 50 s','Alcance o carro dourado em 60 s','3 km em 65 s'][mode])
 }
 function pause(){if(state==='play')screen('pause','Pausa • '+Math.floor(b.d)+' m • '+Math.floor(b.score)+' pts')}
-$('go').onclick=start;$('pause').onclick=pause
+function startWithLoading(){
+ if(state!=='menu'){start();return}
+ const screenEl=$('loading');screenEl.classList.remove('done');loadStep(8,'PREPARANDO CORRIDA')
+ let p=8;const tick=setInterval(()=>loadStep(p=Math.min(p+14,90),'PREPARANDO CORRIDA'),90)
+ setTimeout(()=>{
+  try{start();renderer.compile(scene,cam)}finally{clearInterval(tick);loadStep(100,'PRONTO');setTimeout(()=>screenEl.classList.add('done'),350)}
+ },420)
+}
+$('go').onclick=startWithLoading;$('pause').onclick=pause
 function command(i){
  if(state==='overlook'){if(i===9||i===7)parkToggle();return}
  if(state==='fall')return
