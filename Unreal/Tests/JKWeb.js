@@ -13,11 +13,11 @@
  for(let i=0;i<240*30;i++){
   b.t+=1/30
   spTraffic(1/30)
-  if(q.jk.stage===6&&!jkClear(q))throw Error('crossing '+JSON.stringify([i,station,q.jk,city.filter(c=>Math.abs((c.across?c.track:c.at)-267)<10).map(c=>[Math.round(c.track),Math.round(c.at),c.l,c.speed,c.freight.leg])]))
+  if(junctions(q).some(g=>g.stage===6&&!jkClear(q,g)))throw Error('crossing '+JSON.stringify([i,station,q.signals,city.filter(c=>Math.abs((c.across?c.track:c.at)-267)<10).map(c=>[Math.round(c.track),Math.round(c.at),c.l,c.speed,c.freight.leg])]))
   check(state==='play','bike contact')
   for(const c of city){
    c.idle=c.speed<.1?(c.idle||0)+1:0
-   if(c.idle===900){stuck++;first+=JSON.stringify([station,city.indexOf(c),Math.round(c.at),Math.round(c.track),Math.round(b.t),q.jk.stage,Math.round(c.city.stop)])}
+   if(c.idle===900){stuck++;first+=JSON.stringify([station,city.indexOf(c),Math.round(c.at),Math.round(c.track),Math.round(b.t),signalAt(q,q.x,q.s).stage,Math.round(c.city.stop)])}
    if(i%3)continue
    for(const o of city)if(o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<(o.l+c.l)/2+1){
     const dx=c.x-o.x,dz=c.z-o.z
@@ -34,7 +34,7 @@
  }
  const detours=city.reduce((n,c)=>n+c.city.bypasses,0)
  if(station>300)check(detours>0,'no bypass')
- check(q.jk.cycles>=4&& !overlap&&!stuck,'conflict '+[overlap,stuck,first])
+ check(junctions(q).every(g=>g.cycles>=4)&& !overlap&&!stuck,'conflict '+[overlap,stuck,first])
  results.push([detours,overlap,stuck,first])
  }
  return results

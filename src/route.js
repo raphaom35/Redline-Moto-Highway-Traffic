@@ -84,11 +84,24 @@ function trafficContacts(){
 const reflection=new T.WebGLRenderTarget(512,288,{generateMipmaps:false})
 const mirrored=new T.PerspectiveCamera(),reflectionMatrix=new T.Matrix4()
 const rainMix={value:0},aim=new T.Vector3()
+// The blurred wet film can reuse one frame on straight sections. The
+// previous projection stays paired with its texture until the next draw.
+const wetCache={ride:null,position:new T.Vector3(),rotation:new T.Quaternion()}
 function drawRoadReflection(){
  const covered=b.sp?noveCover(b.sp)>.35:sector(b.d+b.origin)===2
  rainMix.value=covered?0:wet
- if($('quality').selectedIndex===0){rainMix.value=0;return}
- if(rainMix.value<.04){rainMix.value=0;return}
+ const quality=idx('quality')
+ if(!quality||rainMix.value<.04){wetCache.ride=null;rainMix.value=0;return}
+ const m=wetCache,yaw=b.sp?.yaw||0
+ if(quality<3&&m.ride===b&&m.q===quality&&m.view===view&&m.w===renderer.domElement.width&&m.h===renderer.domElement.height&&
+    m.weather===idx('weather')&&b.t>=m.t&&b.t-m.t<.049&&b.d-m.d<.62&&Math.abs(m.yaw-yaw)<.012&&
+    cam.position.distanceToSquared(m.position)<.012&&Math.abs(cam.quaternion.dot(m.rotation))>.99997&&
+    Math.abs(cam.fov-m.fov)<.22&&!m.reused){
+  m.reused=true;return
+ }
+ m.reused=false;m.ride=b;m.d=b.d;m.t=b.t;m.yaw=yaw;m.fov=cam.fov;m.q=quality;m.view=view
+ m.weather=idx('weather');m.w=renderer.domElement.width;m.h=renderer.domElement.height
+ m.position.copy(cam.position);m.rotation.copy(cam.quaternion)
  const scale=[.25,.29,.4,.7][$('quality').selectedIndex]
  reflection.setSize(Math.min(1440,Math.ceil(renderer.domElement.width*scale)),Math.min(810,Math.ceil(renderer.domElement.height*scale)))
  cam.updateMatrixWorld()

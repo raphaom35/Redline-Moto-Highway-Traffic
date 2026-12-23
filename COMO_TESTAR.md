@@ -1,10 +1,18 @@
-﻿# Redline 22 • Teste rápido no Windows
+﻿# Redline 23 • Teste rápido no Windows
 
 1. Extraia o ZIP inteiro em uma pasta. Abra index.html no Chrome ou Edge. O jogo funciona offline com as pastas src e vendor ao lado do HTML.
 2. Escolha a Raio 600 e a pintura Polar ou Fogo. Selecione Inspecionar moto e carro. Arraste para girar, use a roda do mouse para aproximar, selecione Carro e pressione Esc para voltar. No controle, use analógico esquerdo, X para trocar e círculo para voltar. O ZIP traz o Brisa GT. O Elva fica apenas na instalação local que possui o modelo.
 3. A abertura padrão é São Paulo na Faria Lima. Para um teste reproduzível, deixe o trânsito em 60%, Gráficos em Alto e clima em Sol alto. Se o menu abrir com trânsito em 0%, mude antes de sair. Clique em Pilotar.
 4. Observe o ponto de táxi na calçada direita e as pessoas caminhando. Siga ao lado da ciclovia. Passe pela Cidade Jardim aos 130 m. Aos 350 m, na JK, reduza para 15–20 km/h, solte o freio e incline o analógico aos poucos para a direita ou use D. Volte ao centro conforme a moto se alinhar. No sentido inverso use A ou analógico à esquerda. Atravesse o canteiro apenas nas aberturas.
 5. Abra Tab, escolha Cidade Jardim e trace a rota. Teste também Brasil e Santo Amaro. Repita com Noite com chuva e compare os faróis no piso. Se houver travamentos, selecione Médio ou Baixo e reinicie o passeio.
+
+## Volta de Pinheiros
+
+1. Em **São Paulo • Mundo aberto**, escolha **Volta de Pinheiros • 1,4 km** ou abra index.html#volta-pinheiros. Selecione 30% de trânsito e Sol alto. Clique em Pilotar ou pressione Enter.
+2. Na Faria Lima, vire à direita na Cidade Jardim, atravesse a ponte, vire à direita na marginal da outra margem e volte pela Ponte Eusébio Matoso. Siga pela Rebouças e entre à direita na Faria Lima, passando pela Brasil. Reduza para perto de 15 km/h antes das curvas fechadas na chuva.
+3. Passe pelos seis pontos de moto, na ordem do GPS. O relógio inclui as esperas nos sinais. Se perder um ponto, siga a rota recalculada. Ao concluir você continua no passeio livre. As voltas não pagam créditos.
+4. Tab ou ↓ abre o mapa. Esc ou ○ volta sem cancelar. Del ou □ cancela. Traçar uma rota diferente ou iniciar uma entrega também encerra a volta. Para recomeçar, saia para o menu e escolha a volta novamente.
+5. Repita com Noite com chuva. Para observar a Brasil, pare antes da faixa, acompanhe o aviso textual no painel e veja o trânsito nos dois sentidos. Cada travessia com Faria Lima e Santo Amaro tem seu próprio ciclo, inclusive na JK e na Cidade Jardim.
 
 ## Volta dos Jardins
 
@@ -16,7 +24,7 @@
 ## Testar os comandos e semáforos
 
 - Em Pilotagem e controles, conecte o controle e solte o analógico esquerdo. Clique em Medir centro e aguarde dois segundos. Observe a entrada e a resposta em porcentagem. Ajuste a sensibilidade e use Restaurar para voltar a 100% e zona morta de 10%.
-- Para observar um ciclo, parta da Faria Lima e pare antes da faixa da JK, a cerca de 330 metros da largada. O painel indica o sinal. Aguarde cerca de 45 segundos. Confira se os carros param e os pedestres atravessam antes da abertura. Repita no cruzamento com Santo Amaro e nas faixas de Cidade Jardim.
+- Para observar um ciclo, parta da Faria Lima e pare antes da faixa da JK, a cerca de 330 metros da largada. O painel indica o sinal. Aguarde cerca de 45 segundos. Confira se os carros param e os pedestres atravessam antes da abertura. Repita no cruzamento com Santo Amaro e nas faixas da Cidade Jardim e da Brasil.
 - O piloto é responsável por frear no vermelho. Durante a fase de pedestres há assistência de frenagem ao se aproximar da faixa, sujeita à velocidade e à aderência.
 - Teste aproximações a 15, 30 e 50 km/h. Para a curva fechada na JK reduza para cerca de 20 km/h ou menos. Observe o olhar do piloto na curva, o mergulho do garfo ao frear e o retorno ao soltar o freio.
 

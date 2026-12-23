@@ -165,6 +165,18 @@ function atlasDraw(g,q,full=false){
   g.beginPath();g.arc(X(end.x),Y(end.s),full?10:6,0,7)
   g.fillStyle='#fb693f';g.fill();g.strokeStyle='white';g.lineWidth=2;g.stroke()
  }
+ if(full&&q.lap){
+  const {index,gates}=q.lap
+  g.save();g.textAlign='center';g.textBaseline='middle';g.font='bold 13px system-ui'
+  for(let i=index;i<gates.length;i++){
+   const [,x,s]=gates[i],px=X(x),py=Y(s)
+   g.beginPath();g.arc(px,py,10,0,Math.PI*2)
+   g.fillStyle=i===index?'#ffba55':'#083837';g.fill()
+   g.strokeStyle='#b6ffee';g.lineWidth=1.5;g.stroke()
+   g.fillStyle=i===index?'#171e24':'white';g.fillText(i+1,px,py)
+  }
+  g.restore()
+ }
  g.translate(X(q.x),Y(q.s));g.rotate(q.yaw)
  g.beginPath();g.moveTo(0,-12);g.lineTo(8,8);g.lineTo(0,4);g.lineTo(-8,8);g.closePath()
  g.fillStyle='white';g.fill();g.strokeStyle='#122637';g.lineWidth=2;g.stroke();g.restore()
@@ -184,11 +196,24 @@ function atlasOpen(){
  if(!b.sp||state!=='play')return
  keys.clear();state='atlas';$('navigator').hidden=false;$('hud').hidden=true
  $('jobStart').textContent=b.sp.job?'Cancelar entrega':'Entregas • D / △'
- atlasSelect(atlas.index)
+ const q=b.sp,lap=q.lap
+ $('lapNote').hidden=!lap
+ $('clearTrip').textContent=lap?'Cancelar volta • Del / □':'Limpar rota'
+ if(lap){
+  $('lapNote').textContent=lap.name+' · '+(lap.index+1)+'/'+lap.gates.length+' · '+q.goal.label+'. Voltar mantém a volta. Outra rota ou entrega cancela.'
+  atlas.selection=q.goal
+  $('place').textContent=q.goal.label
+  $('distance').textContent=Math.ceil(directions(q,q.goal).length)+' m até o ponto'
+  atlasDraw($('atlasMap').getContext('2d'),q,true)
+ }else atlasSelect(atlas.index)
 }
 function atlasClose(action){
  if(state!=='atlas')return
- if(action==='go'||action==='clear')b.sp.lap=b.sp.job=null
+ if(action==='go'&&b.sp.lap&&atlas.selection===b.sp.goal)action=null
+ if(action==='go'||action==='clear'){
+  if(b.sp.lap)flash(b.sp.lap.name+' cancelada')
+  b.sp.lap=b.sp.job=null
+ }
  if(action==='go')b.sp.goal=atlas.selection
  if(action==='clear')b.sp.goal=null
  b.sp.route=null

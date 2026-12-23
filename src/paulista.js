@@ -22,7 +22,7 @@ function spReset(){
  if(!paulista.group)spBuild()
  const startAt=idx('spStart'),dirTo=startAt===1?1:-1
  b.sp={tank:.65,health:.85,service:0,x:5.4,s:98,yaw:0,visited:new Set(['Av. Paulista']),last:0,lower:false,h:0}
- if(startAt===14||startAt===15)Object.assign(b.sp,{x:1224.25,s:148,yaw:0,visited:new Set([jardins.names[1]])})
+ if(startAt>=14)Object.assign(b.sp,{x:1224.25,s:148,yaw:0,visited:new Set([jardins.names[1]])})
  else if(startAt===13)Object.assign(b.sp,{x:-704,s:-589,yaw:Math.PI,visited:new Set(['Av. do Oeste'])})
  else if(startAt===12)Object.assign(b.sp,{x:-635,s:188,yaw:Math.PI/2,visited:new Set(["Alameda Central"])})
  else if(startAt===11)Object.assign(b.sp,{x:395,s:-481,yaw:0,visited:new Set(['Praça Aurora'])})
@@ -31,9 +31,7 @@ function spReset(){
  else if(startAt>=3)parkStart(b.sp,startAt)
  else if(startAt)Object.assign(b.sp,{x:startAt===1?-152:333,s:nove.s-dirTo*3,yaw:dirTo*Math.PI/2,
   lower:true,h:noveHeight(startAt===1?-152:333),visited:new Set([nove.name])})
- if(startAt===15){
-  makeAtlas();b.sp.lap={index:0};lapTarget(b.sp)
- }
+ if(startAt>=15)startLap(b.sp,startAt===16)
  const percent=+$('density').value,westAt=Math.ceil(35*percent/100),northAt=westAt+Math.ceil(12*percent/100)
  cars.forEach((c,i)=>{
   const line=i%16,across=line%2===1,dir=line%4<2?1:-1
@@ -128,16 +126,27 @@ function straightSP(c,dt){
   const remaining=(end-c.at)*c.dir
   if(remaining<(closed?18:-53)+c.l*.5){
    const spawn=start+c.dir*29
-   const near=(c.across?b.sp.x:b.sp.s)-spawn
-   const clear=dx*dx+lat*lat>460**2&&near*near+lat*lat>460**2
-   if(clear&&!cars.some(o=>o!==c&&o.across===c.across&&Math.abs(o.track-c.track)<3&&Math.abs(o.at-spawn)<22)){
-    c.at=spawn;c.speed=7
+   if(dx*dx+lat*lat>460**2){
+    // Search upstream entries when the first one is occupied or in sight.
+    for(const offset of [0,35,70,105]){
+     const entry=spawn+c.dir*offset,near=(c.across?b.sp.x:b.sp.s)-entry
+     if(near*near+lat*lat<=460**2||coords.some(v=>Math.abs(v-entry)<22))continue
+     if(cars.some(o=>o!==c&&Math.abs((o.across?o.at:o.track)-(c.across?entry:c.track))<12&&
+        Math.abs((o.across?o.track:o.at)-(c.across?c.track:entry))<12))continue
+     c.at=entry;c.speed=7;break
+    }
    }
   }
 }
 // End caps on the Paulista grid. Keep through roads to the other districts open.
 // Bars stand outside the last legal metre of each bank. East-west exits remain clear.
-const perimeterStops=[[1450,511,0],[1650,511,0],[1650,-511,0],[1461,500,Math.PI/2],
+const perimeterStops=[
+ [0,-971,0],[540,-971,0],[250,-229,0],[540,-229,0],
+ ...[-240,-960].map(s=>[-11,s,Math.PI/2]),
+ ...[-240,-640,-960,-1170].map(s=>[861,s,Math.PI/2]),
+ [660,1181,0],[1220,1181,0],[649,1170,Math.PI/2],[1231,1170,Math.PI/2],
+ [0,1013,0],[-11,1000,Math.PI/2],[1231,1000,Math.PI/2],
+ [1450,511,0],[1650,511,0],[1650,-511,0],[1461,500,Math.PI/2],
  [250,-1411,0],[850,-1411,0],[1450,-1411,0],[239,-1200,Math.PI/2],[239,-1400,Math.PI/2],
  [1461,-1400,Math.PI/2],[1461,-1200,Math.PI/2],[1661,280,Math.PI/2],[1661,-500,Math.PI/2],[1661,0,Math.PI/2]]
 function drawDistrictEnds(g,X,Y){
@@ -234,6 +243,7 @@ function districtBatches(group){
   for(const [key,indices] of cells){
    const tile=new T.InstancedMesh(mesh.geometry,mesh.material,indices.length)
    tile.name='SP '+key
+   tile.matrixAutoUpdate=false
    tile.castShadow=mesh.castShadow&&!key.endsWith(" trim");tile.receiveShadow=mesh.receiveShadow
    tile.customDepthMaterial=mesh.customDepthMaterial
    indices.forEach((i,j)=>{
@@ -242,7 +252,15 @@ function districtBatches(group){
    })
    tile.computeBoundingSphere()
    group.add(tile)
-   if(key.endsWith(" trim"))(paulista.trimTiles??=[]).push(tile)
+   if(key.endsWith(" trim")){
+    // Small kerb and window trims have subpixel reflections in secondary passes.
+    tile.layers.set(1);cam.layers.enable(1)
+    const trims=paulista.trimTiles??=[]
+    trims.push(tile)
+   }else{
+    const tilesByDistance=paulista.fogTiles??=[]
+    tilesByDistance.push(tile)
+   }
    tiles++;kept+=tile.count
   }
   group.remove(mesh)
@@ -436,6 +454,12 @@ function spRender(){
   return
  }
  const a=Math.cos(q.yaw),f=Math.sin(q.yaw)
+ // At this distance exponential fog leaves less than 0.1% contrast.
+ const cutoff=Math.min(620,2.66/scene.fog.density+12)
+ for(const tile of p.fogTiles||[]){
+  const {center,radius}=tile.boundingSphere
+  tile.visible=(center.x-q.x)**2+(center.z+q.s)**2<(radius+cutoff+(tile.visible?18:0))**2
+ }
  const reach=[38,58,87,135][idx('quality')]
  for(const tile of p.trimTiles||[]){
   const {center,radius}=tile.boundingSphere
@@ -496,18 +520,18 @@ function spHUD(){
  if(q.goal)hint=guide(q)||hint
  hint=centralHint(q,serviceHint(q,hint))
  if(q.job)hint=deliveryHint(q,hint)
- if(q.lap)hint='Volta '+(q.lap.index+1)+'/4 · '+Math.floor(b.t)+' s · '+hint
+ if(q.lap)hint='Volta '+(q.lap.index+1)+'/'+q.lap.gates.length+' · '+Math.floor(b.t-q.lap.start)+' s · '+hint
  $('info').replaceChildren('SÃO PAULO   /   '+name,document.createElement('br'),hint,document.createElement('br'),q.visited.size+' / 46 vias • '+(b.d/1000).toFixed(2)+' km',document.createElement('br'),'Tanque '+Math.ceil(q.tank*100)+'%  •  Mecânica '+Math.ceil(q.health*100)+'%')
- if(q.jk){
+ if(q.signals){
   const across=Math.abs(Math.sin(q.yaw))>.7
   const center=jkAxes[nearestSP(jkAxes,q.x)]
   const at=jkStreets[nearestSP(jkStreets,q.s)]
   const distance=across?(center-q.x)*Math.sign(Math.sin(q.yaw)):(at-q.s)*Math.sign(Math.cos(q.yaw))
   if(distance>12&&distance<85&&Math.abs(across?q.s-at:q.x-center)<11){
-   const light=jkLight(q.jk.stage,across)
+   const g=signalAt(q,center,at),light=jkLight(g.stage,across)
    const badge=document.createElement('strong')
    badge.style.cssText='font:700 13px system-ui;color:'+['#ff796f','#ffc04f','#69ffa9'][light]
-   badge.textContent=(at===jardins.jk?'● JK · ':'● Cidade Jardim · ')+(q.jk.stage===6?'Pedestres · '+Math.ceil(13-q.jk.time)+' s':['Pare','Atenção','Livre'][light])
+   badge.textContent=(at===jardins.jk?'● JK · ':at===jardins.brasil?'● Brasil · ':'● Cidade Jardim · ')+(g.stage===6?'Pedestres · '+Math.ceil(13-g.time)+' s':['Pare','Atenção','Livre'][light])
    $('info').append(document.createElement('br'),badge)
   }
  }

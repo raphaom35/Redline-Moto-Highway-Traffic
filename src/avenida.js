@@ -179,6 +179,15 @@ function speedster(simple=false){
    coupeCache[key]=group
    return group.clone()
   }
+  group.add(build(p=>{
+   // Double sill strip and vent fins behind each front wheel.
+   for(const k of [-1,1]){
+    for(let j=0;j<4;j++)p(0x202831,k*.923,.433+j*.043,-.837+j*.032,.038,.019,.172,cube,0,k*.08,-k*.12)
+    p(0x162431,k*.892,.246,.05,.109,.066,1.72)
+    p(alloy,k*.949,.263,.05,.009,.018,1.58)
+    for(let j=0;j<3;j++)p(0xff3923,k*(.284+j*.173),.579,2.141,.152,.016,.04,cube,0,0,0,true)
+   }
+  }))
   const rim=new T.Mesh(new T.TorusGeometry(.149,.017,8,28),new T.MeshStandardMaterial({color:0x20232b,roughness:.64}))
   rim.position.set(-.421,.787,-.295);rim.rotation.x=-.49;group.add(rim)
   group.name='Brisa GT'
@@ -250,8 +259,12 @@ function avenueFurniture(p){
    for(let k=-3;k<=3;k++)p(0x747575,X(10.15),.034,-s+k*.099,.37,.014,.03)
   }
  }
- for(const [x,s] of [[1235.6,170],[1204.4,241],[1235.6,338],[1204.4,566]]){
+ for(const [x,s] of [[1235.6,170],[1204.4,241],[1235.6,338],[1204.4,566],[1235.6,454]]){
   p(0x273641,x,3.07,-s,3.52,.29,6.76)
+  const side=x>1220?1:-1
+  for(let i=-5;i<=5;i++)p(0x526272,x+side*.76,1.55,-s+i*.54,.068,2.85,.045)
+  for(const h of [.57,1.02,2.65])p(0x3c525b,x+side*.76,h,-s,.075,.054,5.56)
+  p(0xffbf48,x,2.94,-s,3.55,.054,6.78)
   p(0xffd399,x,2.9,-s,2.72,.058,6,cube,0,0,0,true)
   for(const j of [-1,1])p(0x394346,x,.81+ .68,-s+j*2.84,.114,3.11,.114)
   p(0x4b372b,x,.62,-s,.638,.121,4.2)
@@ -271,7 +284,7 @@ function avenidaPeople(p,q){
    g.fillStyle='#172734';g.fillRect(0,0,w,h);g.fillStyle='#ffcb48';g.fillRect(0,86,w,10)
    g.font='bold 74px Arial';g.textAlign='center';g.fillStyle='white';g.fillText('TÁXI   •   SP',256,70)
   })})
-  for(const [x,s] of [[1235.6,170],[1204.4,241],[1235.6,338],[1204.4,566]]){
+  for(const [x,s] of [[1235.6,170],[1204.4,241],[1235.6,338],[1204.4,566],[1235.6,454]]){
    for(const k of [-1,1]){
     const label=new T.Mesh(new T.PlaneGeometry(3.52,.66),sign)
     label.position.set(x,3.18,-s+k*3.395);label.rotation.y=k<0?Math.PI:0;group.add(label)

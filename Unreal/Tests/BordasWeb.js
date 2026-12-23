@@ -16,7 +16,7 @@
   let n=0
   for(const rain of [4,5])for(const gamepad of [false,true])for(const speed of [4,23]){
    $('weather').selectedIndex=rain
-   for(const [x,s,angle] of [[1229.999,175,.3],[105.999,100,1.57],[9.999,-150,.32],[96,717.999,0],[96,717.999,.48],[1659.999,260,1.57],[1459.999,-840,.35]]){
+   for(const [x,s,angle] of [[1229.999,175,.3],[105.999,100,1.57],[9.999,-150,.32],[96,717.999,0],[96,717.999,.48],[1659.999,260,1.57],[1459.999,-840,.35],[540,-969.999,Math.PI],[859.999,-240,1.57],[1229.999,875,.35],[660,1179.999,0]]){
     reset();const q=b.sp
     Object.assign(q,{x,s,yaw:angle});b.v=b.frontSpeed=b.rearSpeed=speed
     if(gamepad){
@@ -34,6 +34,11 @@
    }
   }
   check(pinAllowed(1550,jardins.cidade)&&!pinAllowed(1550,jardins.jk),'bridge')
+  for(const [x,s,angle] of perimeterStops){
+   const u=Math.sin(angle),v=Math.cos(angle)
+   check(noveNext(b.sp,x,s)<0,'barrier in road '+[x,s])
+   check([2,-2].some(k=>noveNext(b.sp,x+k*u,s+k*v)>=0),'unreachable barrier '+[x,s])
+  }
   makeAtlas()
   for(const e of atlas.edges){
    if(Math.min(e.a.x,e.b.x)<850||Math.min(e.a.s,e.b.s)<0||Math.max(e.a.s,e.b.s)>708||e.layer!==0)continue

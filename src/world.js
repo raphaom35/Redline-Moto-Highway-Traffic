@@ -91,28 +91,40 @@ function wheel(p,x,y,z,w,d){
  p(0x31383f,x,y,z,d*.56,w+.02,d*.56,tube,0,0,Math.PI/2)
 }
 const tire=new T.LatheGeometry([[.21,-.075],[.27,-.104],[.30,-.099],[.325,-.064],[.332,0],[.325,.064],[.30,.099],[.27,.104],[.21,.075]].map(v=>new T.Vector2(...v)),56)
-function sportWheel(p,z,w,color){
- p(0x121214,0,.334,z,1,w,1,tire,0,0,Math.PI/2)
- p(0x292a2f,0,.334,z,.08,.24*w,.08,tube,0,0,Math.PI/2)
- for(const s of [-1,1]){
-  p(color,s*.077*w,.334,z,1,1,1,rimLine)
-  p(black,s*.083*w,.334,z,1,1,1,rimHoop)
-  for(let i=0;i<7;i++){
-   const a=i*2*Math.PI/7
-   p(0x686975,s*.09*w,.334+.1*Math.cos(a),z+.1*Math.sin(a),.017,.21,.022,cube,a+.16)
-  }
-  p(steel,s*.103*w,.334,z,.24,.014,.24,tube,0,0,Math.PI/2)
+// Shared shells use the Raio surface builder once per model. Local Z points rearward.
+const familyPanels=new Map()
+function familyBody(type){
+ if(familyPanels.has(type))return familyPanels.get(type)
+ const w=[.209,.26,0,.266,.232][type]
+ const y=[.97,1.019,0,1.093,.946][type]
+ const lift=[0,0,0,.13,-.04][type]
+ const back=[.958,1.02,0,1.12,.921][type]
+ const body={
+  tank:sportPanel([[-.604,.661,.801,y-.139,.095],[-.481,.584,.815,y-.023,w*.84],[-.304,.557,.841,y,w],[-.139,.64,.805,y-.041,w*.91],[.052,.69,.764,.842+lift,.127]]),
+  rail:sportPanel([[-.034,.627,.722,.801,.131],[.22,.565,.734,.808,.167],[.48,.696,.782,.836,.177],[.731,back-.204,back-.132,back-.076,.158],[1.04,back-.088,back-.065,back-.018,.098]]),
+  saddle:sportPanel([[-.049,.759,.801,.852,.107],[.197,.769,.819,.864,.186],[.4,.783,.84,.893,.191],[.634,back-.146,back-.082,back-.032,.169],[.913,back-.094,back-.053,back-.021,.097]]),
+  cap:y,lift,back
  }
+ familyPanels.set(type,body)
+ return body
 }
 function motorcycle(color,type,wing,rider=true){
  if(type===2)return buildRaio(color,wing,rider)
- return build(p=>{
-  const tall=type===3?.13:0,reach=type===4?.23:0
-  sportWheel(p,.73,1,color);sportWheel(p,-.73-reach,.72,color)
-  p(black,0,.5,0,.49,.53,.89,ball)
-  // Compact tank on the Vela, shorter shrouds on the exposed Fera engine.
-  p(color,0,.7,-.33,type===0?.49:.61,type===4?.49:.62,type===0?.81:1,ball)
-  p(steel,0,type===4?.945:1.01,-.33,.089,.012,.089,tube)
+ const tall=type===3?.13:0,reach=type===4?.23:0
+ const panels=familyBody(type)
+ const root=build(p=>{
+  p(carbon,0,.486,-.04,.449,.38,.536,cube,.18)
+  p(color,0,0,0,1,1,1,panels.tank)
+  p(steel,0,panels.cap,-.311,.102,.017,.102,tube)
+  p(black,0,panels.cap+.011,-.311,.071,.011,.071,tube)
+  p(color,0,panels.lift*.52,0,1,1,1,panels.rail)
+  p(black,0,panels.lift*.52,0,1,1,1,panels.saddle)
+  for(const k of [-1,1]){
+   p(steel,k*.164,.543,.28,.066,.577,.066,tube,.78)
+   p(carbon,k*.167,.622,.261,.057,.51,.057,tube,-.81)
+   p(steel,k*.171,.371,.104,.085,.024,.085,tube,0,0,Math.PI/2)
+   p(0xff3322,k*.066,panels.back+panels.lift*.52-.055,1.044,.133,.022,.02,cube,0,k*.09,0,true)
+  }
   if(type===3){
    p(color,0,.89,-.879,.244,.054,.47,ball,-.12)
    p(0x27374b,0,1.29,-.69,.381,.34,.072,ball,.37)
@@ -121,10 +133,7 @@ function motorcycle(color,type,wing,rider=true){
    p(carbon,0,.835,-.86,.239,.17,.239,tube,Math.PI/2)
    p(0xfff3cc,0,.835,-.951,.2,.018,.2,tube,Math.PI/2,0,0,true)
   }
-  p(color,0,.84+tall,.54,.48,.21,1.05,ball,-.22)
-  p(black,0,.899+tall,.81,.387,.123,.55,ball,-.22)
-  p(black,0,.89+tall,.27,.45,.12,.73,ball)
-  p(black,0,.76+tall,.89,.043,.29,.048,cube,.55)
+  p(black,0,.78+tall,.89,.043,.355,.048,cube,.55)
   p(white,0,.69+tall,.98,.175,.096,.018,cube,-.25)
   for(let j=-2;j<=2;j++)p(black,j*.029,.69+tall,.995,.017,.043,.006,cube,-.25)
   p(black,0,1.02+tall,-.55,.88,.046,.05)
@@ -135,8 +144,6 @@ function motorcycle(color,type,wing,rider=true){
   }
   if(wing)p(color,0,1.04+tall,.93,.68,.035,.16)
   for(const s of [-1,1]){
-   p(0xff2510,s*.076,.957+tall,1.033,.154,.025,.034,cube,0,s*.36,s*.24,true)
-   p(0xff8871,s*.076,.962+tall,1.052,.142,.006,.005,cube,0,s*.36,s*.24,true)
    p(0x36373f,s*.139,.738+tall,.936,.092,.038,.047,ball)
    if(rider){
    p(0x33343b,s*.235,1.321+tall,-.057,.206,.198,.263,ball)
@@ -154,6 +161,27 @@ function motorcycle(color,type,wing,rider=true){
     const a=j*Math.PI/3
     p(alloy,s*.307,.45+.081*Math.cos(a),-.112+.081*Math.sin(a),.012,.01,.012,tube,0,0,Math.PI/2)
    }
+   // Urban luggage rack, naked trellis, trail guards and custom footboards.
+   if(type===0){
+    for(const j of [-1,1])p(black,s*.129,.923,.833+j*.13,.024,.101,.024,tube,.34)
+    p(steel,s*.158,.97,.84,.025,.033,.41,cube,-.15)
+    for(let j=0;j<4;j++)p(black,s*.078,.958+j*.012,.8+j*.076,.16,.026,.026)
+   }else if(type===1){
+    for(const k of [-1,1])p(color,s*.286,.696,.012+k*.137,.047,.406,.047,tube,k*.75)
+    p(carbon,s*.288,.835,.014,.053,.606,.053,tube,1.57)
+    p(steel,s*.292,.556,.012,.079,.036,.079,tube,0,0,Math.PI/2)
+   }else if(type===3){
+    p(black,s*.336,.482,-.23,.036,.425,.036,tube,.2)
+    p(steel,s*.328,.316,-.058,.042,.418,.042,tube,1.48)
+    p(color,s*.363,1.154,-.641,.243,.095,.062,ball)
+    p(black,s*.448,1.15,-.6,.033,.119,.033,tube,.94)
+    p(alloy,s*.302,.904,.663,.217,.039,.463,cube,-.09)
+   }else if(type===4){
+    p(steel,s*.29,.301,-.078,.165,.039,.32)
+    for(let j=0;j<6;j++)p(rubber,s*.29,.324,-.19+j*.044,.153,.014,.029)
+    p(steel,s*.148,1.006,.848,.032,.33,.032,tube,.26)
+    p(black,s*.083,1.13,.878,.192,.175,.088,ball)
+   }
    // Family-specific side trim and hardware.
    p(0x14171b,s*.38,1.022+tall,-.55,.063,.141,.063,tube,0,0,Math.PI/2)
    p(alloy,s*.376,1.017+tall,-.609,.137,.013,.018,cube,0,s*.22)
@@ -170,8 +198,8 @@ function motorcycle(color,type,wing,rider=true){
    if(type===1)for(let j=0;j<6;j++)p(steel,s*.264,.477+j*.021,.068,.075,.008,.157)
    if(type===3)p(black,s*.13,.526,-.68,.078,.302,.078,tube,.28)
    if(type===4)p(steel,s*.26,.279,.431,.106,.917,.106,tube,1.49)
-   p(0x1e2229,s*.281,.62,-.373,.061,.24,.43,ball,.51)
-   for(let j=0;j<3;j++)p(color,s*.311,.6+j*.043,-.363,.026,.021,.26,ball,.24)
+   p(0x1e2229,s*.281,.62,-.373,.061,.24,type===1?.28:.43,ball,.51)
+   for(let j=0;j<3;j++)p(type===3?steel:color,s*.311,.6+j*.043,-.363,.026,.021,type===1?.15:.26,ball,.24)
    p(color,s*.158,.296,-.16,.156,.167,.74,ball,.13)
    p(black,s*.249,.45,-.112,.091,.26,.26,tube,0,0,Math.PI/2)
    p(0x78624a,s*.295,.45,-.112,.017,.212,.212,tube,0,0,Math.PI/2)
@@ -203,6 +231,14 @@ function motorcycle(color,type,wing,rider=true){
   p(white,0,1.65+tall,-.23,.075,.217,.465,ball)
   p(0x27374b,0,1.55+tall,-.39,.38,.18,.2,ball)
  },color)
+ const front=rollingWheel(true,color),rear=rollingWheel(false,color)
+ front.position.set(0,axleRadius,-.73-reach);rear.position.set(0,axleRadius,.73)
+ root.add(front,rear)
+ root.userData.rollWheels=(f,r,bar)=>{
+  front.rotation.set(-(f/axleRadius)%(2*Math.PI),-bar,0,'YXZ')
+  rear.rotation.x=-(r/axleRadius)%(2*Math.PI)
+ }
+ return root
 }
 const coachwork=new Map()
 const glazing=new T.MeshPhysicalMaterial({color:0x324859,roughness:.18,metalness:.27,clearcoat:1,clearcoatRoughness:.075,transparent:true,opacity:.51,depthWrite:false})
@@ -295,6 +331,14 @@ function car(type,color){
     p(white,s*.892,(h+1)/2,-end+.695,.036,h-1.19,1.264,busPane)
    }
    coachInterior(p,type,h,l)
+   for(const sign of [-1,1]){
+    for(let i=0;i<5;i++)p(0xff982b,sign*.927,.617,(i-2)*l*.204,.035,.055,.132,cube,0,0,0,true)
+    if(type===6){
+     p(steel,sign*.718,(h+1)/2,end+.041,.035,h-1.12,.034)
+     for(const y of [1.4,2.6])p(carbon,sign*.747,y,end+.063,.224,.069,.036)
+    }
+    if(type===4)for(let i=-3;i<=3;i++)p(0xabb4ae,sign*.926,1.34,i*1.26,.023,.027,1.20)
+   }
    if(type===4){
     p(0x18212a,0,2.32,end,1.78,1.09,.032)
     p(0x314451,0,2.19,end+.021,1.58,.69,.018)
@@ -313,6 +357,18 @@ function car(type,color){
   }else{
    p(white,0,0,0,1,1,1,glass)
    cabin(p,type,h,l)
+   for(const k of [-1,1]){
+    if(type===2){
+     p(black,k*.91,.35,.03,.121,.118,l*.59)
+     for(const z of [-.42,.64])p(steel,k*.517,h+.06,z,.048,.083,.062)
+     p(steel,k*.517,h+.105,.11,.048,.041,1.19)
+    }
+    if(type===1||type===2){
+     p(color,k*.368,h-.047,end-.432,.774,.062,.334,cube,-.086)
+     p(0xfc3423,k*.123,h-.075,end-.268,.246,.028,.032,cube,0,0,0,true)
+    }
+    if(type===0)p(steel,k*.325,.378,end-.023,.34,.05,.077)
+   }
    const roofZ=(type===5?.09:type===0?.272:.352)*l
    p(color,0,0,0,1,1,1,roof)
    for(const s of [-1,1]){

@@ -302,6 +302,9 @@ function bodywork(paint,wing){
    p(alloy,s*.212,.646,.406,.021,.017,.422,cube,.51)
    p(black,s*.148,.905,.845,.13,.05,.162,ball)
    p(0xff961b,s*.174,.902,.901,.076,.018,.052,ball)
+   // Shoulder vents under the pillion and brushed silencer guards.
+   for(let k=0;k<4;k++)p(black,s*(.177-.006*k),.921+k*.007,.68+k*.039,.024,.027,.018,cube,-.27,s*.15,.25*s)
+   for(let k=0;k<3;k++)p(steel,s*.278,.407+k*.025,.612+k*.05,.006,.008,.044,cube,-.472,0,.15*s)
    p(0x1f2331,s*.129,.958,.822,.034,.019,.215,cube,-.2,s*.21)
    p(carbon,s*.232,.266,-.148,.024,.062,.313,cube,.134)
    p(white,s*.246,.271,-.148,.011,.016,.306,cube,.134)

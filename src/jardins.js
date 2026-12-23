@@ -26,6 +26,19 @@ function jardimSurface(slab){
 function jardimBuild(p,boards){
  p(0x84906a,1100,-.42,-510,674,.7,360,turfBox)
  avenueFurniture(p)
+ // Paired cycling arrows and planted breaks on the central strip.
+ for(const at of [68,152,228,330,405,458,565,634])for(const k of [-1,1]){
+  const x=1220+k*.56
+  p(white,x,.18,-at,.087,.015,1.27)
+  for(const j of [-1,1])p(white,x+j*.126,.181,-at-k*.4,.087,.016,.534,cube,0,k*j*.54)
+  for(let j=0;j<3;j++)p(j===1?0x5e7939:0x3e643d,1220+k*1.57,.393,-at+j*.78,.67,.57,.98,ball)
+ }
+ // Route marker visible on the approach to the bridge.
+ for(const side of [-1,1]){
+  p(0x36434b,1390,3.95,-280+side*10.86,.24,7.9,.24)
+  boards.push(['PONTE CIDADE JARDIM','MARGINAL PINHEIROS',1390, -280+side*5.7,-side*Math.PI/2,6.72])
+ }
+ p(0x36434b,1390,7.63,-280,.24,.22,22)
  const lit=(c,x,y,s,w,h,l)=>p(c,x,y,-s,w,h,l,cube,0,0,0,true)
  function segment(x,s,across,n,median=false){
   const strip=(color,off,y,w,h,l=n)=>p(color,x+(across?0:off),y,-s+(across?off:0),across?l:w,h,across?w:l)
@@ -189,7 +202,10 @@ function jardimSpawn(c,i,n){
   c.freight.path=pair[1]
   const leg=pair[1].legs[2]
   c.freight.d=leg.start+(1050-leg.x)*leg.u
- }else if(rank<near){
+ }else if(rank===count-2&&count>=4||count===3&&rank===2){
+   // Real traffic already on Brasil, in both directions, even at 30%.
+   c.freight.d=(i%2?115:135)
+  }else if(rank<near){
   const leg=pair[0].legs[i%2?3:1],station=(i%2?185:201)+rank*48
   c.freight.d=leg.start+(station-leg.s)*leg.v
  }else{
@@ -224,7 +240,7 @@ function jardimTraffic(c,dt){
    const distance=r.remaining-(approach?1:10)
    if(distance<48&&cars.some(o=>{
     if(!o.city||o.city.pair===city.pair||o.freight.leg!==(approach?3:1))return false
-    const d=(286-o.at)*o.dir
+    const d=(jardins.cidade+6-o.at)*o.dir
     if(d>10&&jkStop(o)<Infinity)return false
     return d> -10&&d<Math.max(35,5.6*o.speed)
    }))city.stop=Math.min(city.stop,distance)

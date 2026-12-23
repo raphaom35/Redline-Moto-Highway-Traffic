@@ -88,6 +88,7 @@ function vibrate(amount,duration){
 }
 function flash(text){notice=text;until=b.t+2}
 function screen(next,title){
+ touchActions.clear()
  $('exit').hidden=next!=='pause';state=next;keys.clear();binding=null;bindings()
  $('cover').hidden=next==='play';$('hud').hidden=next!=='play'
  $('setup').hidden=next==='pause'
@@ -101,8 +102,8 @@ function start(){
  sound()
  if(state==='pause'){screen('play');return}
  reset();screen('play')
- if(b.sp?.lap){flash('Volta dos Jardins • siga os 4 pontos do GPS');return}
  if(b.sp&&idx('spStart')===13){atlasOpen();deliveryToggle();return}
+ if(b.sp?.lap){flash(b.sp.lap.name+' • siga o GPS');return}
  if(b.sp){flash('Tab ou ↓ • mapa    B ou L3 • descer');return}
  if(b.training){flash('Treino livre • acelere com R2');return}
  if(mode===3&&b.stage===2){flash('Pista livre • complete 5 km');return}
@@ -138,10 +139,17 @@ onkeydown=e=>{
  keys.add(e.code);command(e.code==='Escape'?9:save.kb.indexOf(e.code))
 }
 onkeyup=e=>keys.delete(e.code)
-onblur=()=>{keys.clear();pause()}
+const touchActions=new Map()
+onblur=()=>{touchActions.clear();keys.clear();pause()}
 for(const el of document.querySelectorAll('[data-k]')){
- el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys.add(el.dataset.k);command(defaults.indexOf(el.dataset.k))}
- el.onlostpointercapture=()=>keys.delete(el.dataset.k)
+ const action=defaults.indexOf(el.dataset.k)
+ el.setAttribute('aria-label',actions[action])
+ el.onpointerdown=e=>{
+  el.setPointerCapture(e.pointerId)
+  touchActions.set(e.pointerId,action)
+  command(action)
+ }
+ el.onpointercancel=el.onpointerup=el.onlostpointercapture=e=>touchActions.delete(e.pointerId)
 }
 function choosePad(pads,prior){
  const pressed=p=>p.buttons.some(btn=>btn.pressed)
@@ -217,6 +225,7 @@ function poll(){
  })
 }
 function input(i){
+ if(touchActions.size)for(const action of touchActions.values())if(i===action)return 1
  return keys.has(save.kb[i])||(i<4&&keys.has(arrows[i]))?1:pad?.buttons[save.buttons[i]]?.value||0
 }
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v))
@@ -428,6 +437,7 @@ function render(){
  updateRoute()
  for(const c of cars)positionVehicle(c)
  bike.position.set(menu?0:b.x,-.002+Math.abs(b.pitch)*.68-.215*(1-Math.cos(menu?.09:b.lean)),0)
+ if(bike.userData.rollWheels)bike.userData.rollWheels(menu?0:b.frontTravel,menu?0:b.rearTravel,menu?0:b.bar)
  if(bike.userData.animate){bike.position.y-=Math.abs(b.pitch)*.68;bike.userData.animate(menu?0:b.d,menu?0:b.pitch,menu?0:b.lean,menu?0:b.v,menu?0:b.frontTravel,menu?0:b.rearTravel,menu?0:b.weight,menu?0:b.fork,menu?0:b.shock,menu?0:b.lift,menu?0:b.bodyLean,menu?0:Math.max(b.pressure,b.rearBrake||0),menu?0:b.bar)}
  const lift=menu?0:b.lift,pivot=lift>=0?.73:save.model===4?-.96:-.73
  bike.position.y+=pivot*Math.sin(lift)+.332*(1-Math.cos(lift))
@@ -473,10 +483,18 @@ function render(){
  if(state==='dealer')dealerCamera()
  cam.updateProjectionMatrix()
  mirrorRig.visible=false
- refreshPaint()
- drawRoadReflection()
- drawMirrors(state!=='dealer'&&!menu&&!overlook&&!back&&view!==0&&state!=='fall')
- renderer.render(scene,cam)
+ // All passes use one simulation pose. Avoid retraversing the whole district
+ // for each cube face and the wet reflection.
+ const auto=scene.matrixWorldAutoUpdate
+ scene.updateMatrixWorld()
+ scene.matrixWorldAutoUpdate=false
+ try{
+  refreshPaint()
+  drawRoadReflection()
+  drawMirrors(state!=='dealer'&&!menu&&!overlook&&!back&&view!==0&&state!=='fall')
+  if(mirrorRig.visible)mirrorRig.updateMatrixWorld(true)
+  renderer.render(scene,cam)
+ }finally{scene.matrixWorldAutoUpdate=auto}
 }
 function hud(){
  const goal=mode===3?['Ultrapassagens '+b.passes+'/3','Raspadas '+b.near+'/2','Destino 5 km'][b.stage]:mode===5?'Líder '+Math.round(leaderCar.z)+' m':mode===1?'Marco '+b.checkpoint/1000+' km':$('mode').value
@@ -529,7 +547,7 @@ function frame(now){
  if(now>nextHUD&&state==='play'){hud();nextHUD=now+60}
  if(state!=='atlas')render();requestAnimationFrame(frame)
 }
-const spStarts=['#sp','#nove','#centro-sp','#ibirapuera','#23-paulista','#reboucas','#pinheiros','#eusebio','#cebolao','#tiete','#remedios','#aurora','#motors','#entregas','#faria','#volta']
+const spStarts=['#sp','#nove','#centro-sp','#ibirapuera','#23-paulista','#reboucas','#pinheiros','#eusebio','#cebolao','#tiete','#remedios','#aurora','#motors','#entregas','#faria','#volta','#volta-pinheiros']
 if(!location.hash){
  $('mode').selectedIndex=7
  $('spStart').selectedIndex=14

@@ -19,3 +19,7 @@ O Brisa GT, os acabamentos Polar e Fogo e o mobiliário foram modelados ou desen
 ## Revisão gráfica de dezembro de 2026
 
 Novas peças, fachadas, materiais e vegetação procedurais criados no projeto. A consulta visual ao [OpenStreetMap, © colaboradores, ODbL](https://www.openstreetmap.org/copyright), a panoramas de rua e a documentos municipais orientou o desenho compacto dos Jardins. O pacote não contém mapas, panoramas, texturas extraídas das referências nem o modelo privado.
+
+## Versão 23
+
+Novos detalhes das motos, Brisa GT, demais veículos, roupas, placas e mobiliário criados em código no projeto. Referências visuais do [entorno da JK](https://street-view.io/s/-23.59135,-46.68176) e da [ciclovia da Faria Lima](https://street-view.io/s/-23.58180,-46.68420). O desenho viário é uma interpretação compacta. Não foram adicionados recursos externos nem chamadas a serviços de mapas.

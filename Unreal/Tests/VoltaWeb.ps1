@@ -1,4 +1,4 @@
-﻿param([switch]$Continuo)
+﻿param([switch]$Continuo,[switch]$Pinheiros)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $dir=Join-Path $env:TEMP ("rl-ride-"+[guid]::NewGuid())
@@ -9,6 +9,7 @@ Copy-Item "$PSScriptRoot/VoltaWeb.js" -Destination $dir
 $html=Get-Content "$root/index.html" -Raw -Encoding UTF8
 Set-Content "$dir/check.html" ($html.Replace('</html>','<script src="VoltaWeb.js"></script></html>')) -Encoding UTF8
 $url=([uri]"$dir\check.html").AbsoluteUri
+if($Pinheiros){$url+='?pinheiros'}
 if($Continuo){$url+='#continuo'}
 $ErrorActionPreference='Continue'
 $data=& 'C:/Program Files/Google/Chrome/Application/chrome.exe' --headless=new --no-first-run --disable-logging "--user-data-dir=$dir\profile" --window-size=1200,760 --dump-dom $url 2>"$dir\chrome.log" | Select-String '<title>' | Where-Object {$_.Line.Length -lt 2200}

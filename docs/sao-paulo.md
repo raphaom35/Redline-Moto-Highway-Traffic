@@ -153,3 +153,14 @@ O eixo s cresce no sentido da largada. O GPS agora traça a faixa de cada sentid
 | Pinheiros | [Mapa da marginal](https://www.openstreetmap.org/#map=15/-23.5850/-46.6944) | Duas margens, três pontes e acessos bidirecionais simplificados. Corrigida a travessia de Cidade Jardim. |
 
 Para Nove de Julho, 23 de Maio, Ibirapuera e Tietê, ver as seções anteriores desta página. Traçados mantidos, sem nova confirmação de campo. Fontes para orientação visual. [© colaboradores do OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright). Nenhuma imagem, panorama, dado vetorial ou textura dessas fontes foi incorporada. As distâncias e conversões do jogo são fictícias.
+
+## Versão 23 • verificação de 23/12/2026
+
+| Trecho | Fontes verificadas | Observação e decisão |
+|---|---|---|
+| Faria Lima e JK | [Aproximação A](https://street-view.io/s/-23.59135,-46.68176) e [B](https://street-view.io/s/-23.59090,-46.68155) | Táxi coberto, edifícios altos, ônibus, arborização e vitrines. Novo abrigo a 46 m da JK no jogo, com estrutura vazada e faixa de identificação. Mantida a transversal compacta em s=500. |
+| Faria Lima e Cidade Jardim | [Esquina](https://street-view.io/s/-23.58133,-46.68475) e [ciclovia](https://street-view.io/s/-23.58180,-46.68420) | Faixas de pedestres, canteiro plantado e setas de sentidos opostos na ciclovia inspiraram as marcações. A ciclovia do jogo é reta entre aberturas. |
+| Cidade Jardim, JK e marginal | [Mapa dos cruzamentos](https://www.openstreetmap.org/#map=16/-23.5854/-46.6835) e [ponte](https://www.openstreetmap.org/#map=15/-23.5850/-46.6944) | Mantida a ordem das vias. Sinalização de ponte antes da marginal e nova volta sobre o grafo existente. Não foram copiadas as curvas e alças. |
+| Santo Amaro e Brasil | [Referências da revisão anterior](#referências-consultadas-em-23122026) | Ligações fictícias mantidas. A Brasil já era parte dos circuitos dos Jardins. Passou a ter carros posicionados desde a largada nos dois sentidos e sinais locais nas duas extremidades. |
+
+Os panoramas são vistas próximas, de datas diferentes. Não comprovam todas as conversões atuais. Os seis relógios, durações, sentidos de tráfego, curvas de retorno e pontos de missão são escolhas do jogo. A nova volta usa duas pontes em sentidos opostos. O retorno pela Rebouças foi simplificado. [© colaboradores do OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright).

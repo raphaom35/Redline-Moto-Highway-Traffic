@@ -2,7 +2,7 @@
 Push-Location (Resolve-Path "$PSScriptRoot/../..")
 try {
 $ErrorActionPreference="Stop"
-$dir=Join-Path $env:TEMP ('redline22check-'+[guid]::NewGuid())
+$dir=Join-Path $env:TEMP ('redline23check-'+[guid]::NewGuid())
 New-Item -ItemType Directory $dir|Out-Null
 $dir
 $zip=Join-Path $dir 'Redline-Costa-Sul.zip'
@@ -22,10 +22,12 @@ foreach($s in (Select-String -Path "$dir/index.html" -Pattern 'script src="([^"]
 New-Item -ItemType Directory "$dir/docs","$dir/Unreal"|Out-Null
 Copy-Item -LiteralPath Unreal/Tests -Destination "$dir/Unreal" -Recurse
 $fail=@()
-foreach($suite in 'Bordas','Volta','Faixa','JK','Atelier','Entrada','Jardins','Courier','Bike','Traffic','Light'){
+foreach($suite in 'Bordas','Volta','Pinheiros','Rede','Faixa','JK','Atelier','Entrada','Jardins','Courier','Bike','Traffic','Light'){
  $opts=@()
  if($suite -eq 'City' -or $suite -eq 'Serra'){$opts=@('-Runs','1')}
- $test="$dir/Unreal/Tests/${suite}Web.ps1"
+ $name=$suite
+ if($suite -eq 'Pinheiros'){$name='Volta';$opts=@('-Pinheiros')}
+ $test="$dir/Unreal/Tests/${name}Web.ps1"
  $out=powershell -NoProfile -ExecutionPolicy RemoteSigned -File $test @opts
  if($LASTEXITCODE){$fail+=$suite}
  "$suite $out"

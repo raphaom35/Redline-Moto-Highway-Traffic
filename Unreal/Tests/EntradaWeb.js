@@ -18,7 +18,7 @@ function curvas(){
     if(remaining<5.25){done=true;break}
     if(!i&&remaining<45&&!entry)entry=b.v*3.6
     const speed=km/3.6
-    const red=i===0&&remaining>=19&&jkLight(q.jk?.stage||0,false)!==2
+    const red=i===0&&remaining>=19&&jkLight(signalAt(q,1220,at).stage,false)!==2
     const target=red?Math.min(speed,Math.sqrt(Math.max(0,remaining-22)*6)):Math.min(speed,Math.sqrt(Math.max(0,remaining-6)*4+26))
     if(!i&&remaining<7&&!corner)corner=b.v*3.6
     const look=Math.max(5,Math.min(16,b.v*1.28))

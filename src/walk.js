@@ -5,10 +5,17 @@ const walkingDetail=new T.SphereGeometry(.5,10,8)
 function makeWalker(shirt=0){
  const root=new T.Group(),limbs=[]
  root.name='Piloto a pé'
+ const variation=(shirt^(shirt>>8))&3
+ if(shirt)root.scale.set(.94+.034*variation,.94+.032*variation,1)
  const body=build(p=>{
   p(black,0,.99,0,.39,.32,.307,ball)
   p(shirt||0x303944,0,1.29,0,.46,.66,.315,ball)
   if(shirt){
+   if(variation%2){
+    p(shirt,0,1.793,.014,.248,.125,.262,ball)
+    p(shirt,0,1.766,-.119,.216,.022,.13,ball)
+   }else p(0x394251,0,1.68,-.096,.209,.069,.055,ball)
+   p(0xe6e3da,0,1.414,-.147,.215,.03,.024,ball)
    p(0x473830,0,1.53,0,.158,.176,.15,ball)
    p(0x302937,0,1.29,.154,.271,.384,.125,ball)
    for(const k of [-1,1]){
@@ -59,6 +66,7 @@ function makeWalker(shirt=0){
   const magnitude=clamp(Math.abs(speed)/1.9)
   root.position.y=.001+Math.abs(Math.cos(phase))*.03*magnitude
   body.rotation.y=Math.sin(phase)*.105*magnitude
+  body.rotation.z=.021*Math.cos(phase)*magnitude
   body.rotation.x=-.044*magnitude
   for(const {side,arm,thigh,shin} of limbs){
    const stride=side*Math.sin(phase)*magnitude

@@ -1,8 +1,16 @@
-﻿# Redline • Costa Sul • versão 22
+﻿# Redline • Costa Sul • versão 23
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge com WebGL habilitado. Mantenha src e vendor junto ao HTML. O jogo roda offline. Clique em Pilotar ou pressione Enter.
 
-[Comparações gráficas, testes e desempenho](docs/graficos22.md) · [Traçado e fontes](docs/sao-paulo.md)
+## Volta de Pinheiros
+
+[Iniciar a volta](index.html#volta-pinheiros) · [Notas e medições da versão 23](docs/atualizacao23.md) · [Guia de teste](COMO_TESTAR.md)
+
+Escolha **Volta de Pinheiros • 1,4 km**. O GPS orienta seis pontos a partir da Faria Lima, passando pela Cidade Jardim, pela marginal e por duas pontes. Com Tab, veja os pontos numerados e volte com Esc. O trânsito da Brasil e as travessias da Cidade Jardim e da JK usam seis relógios independentes. A volta anterior e o passeio livre continuam disponíveis.
+
+![GPS da Volta de Pinheiros](docs/v23-depois-mapa.png)
+
+[Comparações gráficas da versão 22](docs/graficos22.md) · [Traçado e fontes](docs/sao-paulo.md)
 
 ## Volta dos Jardins
 

@@ -3,6 +3,7 @@
 | Recurso solicitado | Situação | Escopo desta versão |
 |---|---|---|
 | São Paulo e mundo aberto | Parcial | [Distrito da Paulista](sao-paulo.md) com 46 vias e áreas, incluindo [Vila Aurora](sao-paulo.md#vila-aurora), minimapa, semáforos, [Nove de Julho](sao-paulo.md#avenida-nove-de-julho), [23 de Maio e Ibirapuera](sao-paulo.md#23-de-maio-e-ibirapuera), [Pinheiros](sao-paulo.md#pinheiros) e [Tietê](sao-paulo.md#tietê) no navegador. |
+| [Atualização 23](atualizacao23.md) | Testes automatizados no Chrome | Volta de Pinheiros, seis ciclos independentes, trânsito da Brasil, avisos do mapa, toque após remapeamento e custo dos reflexos. Testes físicos de controle e tela tátil pendentes. |
 | [Revisão gráfica 22](graficos22.md) | Parcial, Chrome | Cinco motos, Brisa, frota, fachadas, chuva e guias. Cidade Jardim antes da JK, ponte e GPS atualizados. Mapa compacto. |
 | [Atualização 22](atualizacao22.md) | Chrome e teste físico do jogador | Volta dos Jardins com GPS, tráfego nos dois sentidos e quatro cruzamentos coordenados na JK e Cidade Jardim. Jogador confirmou centralização e direção suave do DualSense. |
 | [Atualização 21](atualizacao21.md) | Chrome, testes automatizados | Semáforos na JK com Faria Lima e Santo Amaro, quatro pedestres nas faixas, oito bloqueios testados, 12 conversões, nova suspensão e calibração. DualSense físico pendente nesta versão. |

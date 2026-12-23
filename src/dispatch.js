@@ -136,18 +136,26 @@ function soundStep(){
 }
 
 const lapGates=[['JK',1120,jardins.jk],['Santo Amaro',850,198],['Brasil',1050,jardins.brasil],['Faria Lima',1224.25,148]]
+const pinGates=[['Cidade Jardim',1340,jardins.cidade],['Ponte Cidade Jardim',1550,jardins.cidade],
+ ['Marginal Pinheiros',1650,145],['Ponte Eusébio Matoso',1550,0],['Rebouças',1330,0],['Faria Lima',1224.25,148]]
+function startLap(q,pinheiros){
+ makeAtlas()
+ q.job=null;q.finishedLap=null
+ q.lap={index:0,gates:pinheiros?pinGates:lapGates,name:pinheiros?'Volta de Pinheiros':'Volta dos Jardins',start:b.t}
+ lapTarget(q)
+}
 function lapTarget(q){
- const [label,x,s]=lapGates[q.lap.index]
+ const [label,x,s]=q.lap.gates[q.lap.index]
  q.goal={...nearestLink({x,s}),label};q.route=null
 }
 function lapStep(q){
  if(!q.lap||b.walk)return
- const [,x,s]=lapGates[q.lap.index]
+ const [,x,s]=q.lap.gates[q.lap.index]
  if(Math.hypot(q.x-x,q.s-s)>10.5)return
- if(++q.lap.index<lapGates.length){
-  flash('Ponto '+q.lap.index+'/4 • '+q.goal.label);lapTarget(q);return
+ if(++q.lap.index<q.lap.gates.length){
+  flash('Ponto '+q.lap.index+'/'+q.lap.gates.length+' • '+q.goal.label);lapTarget(q);return
  }
- q.finishedLap=b.t
+ q.finishedLap=b.t-q.lap.start
  q.lap=q.route=q.goal=null
- flash('Volta completa • '+b.t.toFixed(1)+' s')
+ flash('Volta completa • '+q.finishedLap.toFixed(1)+' s')
 }
