@@ -101,7 +101,37 @@ function spUnseen(x,s){
  const p=b.sp,dx=x-p.x,ds=s-p.s,d2=dx*dx+ds*ds
  return d2>460**2||d2>140**2&&dx*Math.sin(p.yaw)+ds*Math.cos(p.yaw)<-30
 }
+// Conversão à direita em arco no último cruzamento, só com verde, vaga livre e tempo para completar.
+const ARC_R=7
+function arcClear(c,E){
+ const lane=E-c.dir*1.9,x0=c.track+c.dir*ARC_R
+ return !cars.some(o=>o!==c&&(o.across?(Math.abs(o.track-lane)<3.5&&(o.at-x0)*c.dir>-14&&(o.at-x0)*c.dir<32):
+  Math.abs(o.track-c.track)<4&&Math.abs(o.at-c.at)<14))
+}
+function arcStart(c,E){
+ const x0=c.track,sc=E-c.dir*(1.9+ARC_R),s0=E-c.dir*16
+ c.arc={x0,cx:x0+c.dir*ARC_R,sc,E,h0:c.dir>0?0:Math.PI,phi:0,lead:Math.max(0,(sc-s0)*c.dir),run:0}
+ c.speed=Math.max(c.speed,2)
+}
+function arcStep(c,dt){
+ const a=c.arc
+ c.speed+=clamp(4.5-c.speed,-6*dt,1.9*dt)
+ c.rotation+=dt*c.speed/.32
+ c.brake.visible=false
+ if(a.run<a.lead){
+  a.run=Math.min(a.lead,a.run+c.speed*dt);c.at=a.sc-c.dir*(a.lead-a.run);c.track=a.x0
+  return
+ }
+ a.phi=Math.min(Math.PI/2,a.phi+c.speed*dt/ARC_R)
+ const X=a.cx-c.dir*ARC_R*Math.cos(a.phi),S=a.sc+c.dir*ARC_R*Math.sin(a.phi)
+ c.at=S;c.track=X;c.heading=a.h0+a.phi
+ if(a.phi>=Math.PI/2){
+  const dir=c.dir,idx=nearestSP(paulista.s,a.E)
+  Object.assign(c,{across:true,indexSP:idx,at:X,track:S,heading:dir*Math.PI/2,arc:null})
+ }
+}
 function straightSP(c,dt){
+  if(c.arc)return arcStep(c,dt)
   const coords=c.across?paulista.x:c.indexSP===0||c.indexSP===3?lateralStops:paulista.s
   let gap=Infinity,leader=0
   const closed=closedGridEnd(c,c.dir)
@@ -122,6 +152,10 @@ function straightSP(c,dt){
   const dx=(c.across?b.sp.x:b.sp.s)-c.at,lat=(c.across?b.sp.s:b.sp.x)-c.track
   if(Math.abs(c.elevation)<2&&Math.abs(lat)<c.halfWidth+.7&&dx*c.dir>0&&dx*c.dir-1-c.l/2<gap){
    gap=dx*c.dir-1-c.l/2;leader=Math.max(0,b.v*Math.cos(b.sp.yaw-c.heading))
+  }
+  if(closed&&!c.across&&(c.indexSP===1||c.indexSP===2)&&gap<1.4&&gap>-.25&&Math.abs(c.speed)<4.5&&
+     spPhase(false)===2&&b.t%24<5&&arcClear(c,end)){
+   arcStart(c,end);return arcStep(c,dt)
   }
   const target=Math.min(c.goal,Math.sqrt(leader**2+6*Math.max(0,gap-1.2)))
   c.brake.visible=c.speed>target+.12||target<.3

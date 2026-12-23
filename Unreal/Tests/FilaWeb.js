@@ -9,7 +9,7 @@ function filaTest(){
  let q=b.sp
  check(unseen(q.x+500,q.s)&&!unseen(q.x+100,q.s),'longe')
  if(typeof spUnseen==='function')check(spUnseen(q.x-Math.sin(q.yaw)*200,q.s-Math.cos(q.yaw)*200)&&!spUnseen(q.x+Math.sin(q.yaw)*200,q.s+Math.cos(q.yaw)*200),'atrás')
- let jumps=0,visibleJumps=0,queued=0
+ let jumps=0,visibleJumps=0,queued=0,arcs=new Set(),turned=0
  for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
   reset();q=b.sp;q.yaw=yaw
   const last=new Map(cars.map(c=>[c,[c.across?c.at:c.track,c.across?c.track:c.at]]))
@@ -23,13 +23,14 @@ function filaTest(){
      jumps++
      if(!unseen(...was)||!unseen(...now))visibleJumps++
     }
+    if(c.arc)arcs.add(c)
     last.set(c,now)
     if(c.speed<.1&&Math.hypot(c.x,c.z)<460)queued++
    }
   }
  }
  check(!visibleJumps,'reaparecimento visível '+visibleJumps)
- out.push(['teleportes',jumps,'visíveis',visibleJumps,'quadros parados',queued])
+ out.push(['arcos',arcs.size,'teleportes',jumps,'visíveis',visibleJumps,'quadros parados',queued])
  // Seis cruzamentos dos Jardins: nenhum verde de travessia com carro conflitante.
  for(const rain of [0,1]){
   $('spStart').selectedIndex=14;start();wet=rain;q=b.sp
