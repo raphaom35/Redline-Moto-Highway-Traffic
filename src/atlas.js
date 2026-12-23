@@ -106,6 +106,13 @@ function routeLine(points){
  }
  return out
 }
+// Na Faria Lima o canteiro impede o retorno no meio do quarteirão: indica o próximo cruzamento à frente.
+function returnGap(q){
+ if(Math.abs(q.x-1220)>12||q.s<=0||q.s>=708)return 0
+ const ahead=Math.cos(q.yaw)>=0?1:-1
+ const gaps=[0,...jardins.s,708].map(v=>(v-q.s)*ahead).filter(g=>g>15)
+ return gaps.length?Math.min(...gaps):0
+}
 function guide(q){
  if(!q.goal)return ''
  const route=directions(q,q.goal)
@@ -120,7 +127,7 @@ function guide(q){
  let travelled=0
  for(let i=1;i<pts.length;i++){
   const first=pts[i-1],end=pts[i],heading=Math.atan2(end.x-first.x,end.s-first.s)
-  if(i===1&&Math.cos(heading-q.yaw)<-.68&&Math.hypot(end.x-first.x,end.s-first.s)>12){hint='Faça o retorno';distance=0;break}
+  if(i===1&&Math.cos(heading-q.yaw)<-.68&&Math.hypot(end.x-first.x,end.s-first.s)>12){hint='Faça o retorno';distance=returnGap(q);break}
   travelled+=Math.hypot(end.x-first.x,end.s-first.s)
   if(i===pts.length-1)break
   const next=pts[i+1],turn=Math.atan2(next.x-end.x,next.s-end.s)-heading
@@ -128,7 +135,7 @@ function guide(q){
    hint=Math.sin(turn)>0?'↱ Direita':'↰ Esquerda';distance=travelled;break
   }
  }
- return hint+(distance?'  '+Math.ceil(distance)+' m':'')+'  •  '+q.goal.label
+ return hint+(hint==='Faça o retorno'&&distance?' no cruzamento':'')+(distance?'  '+Math.ceil(distance)+' m':'')+'  •  '+q.goal.label
 }
 function atlasDraw(g,q,full=false){
  const w=full?620:184,h=full?730:206

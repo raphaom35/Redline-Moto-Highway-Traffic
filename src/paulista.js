@@ -96,6 +96,11 @@ const lateralStops=[0,188,314,440,708]
 function closedGridEnd(c,side){
  return c.across?(side>0?c.indexSP===1||c.indexSP===2:c.indexSP===3):c.indexSP!==1
 }
+// Fora de vista: muito longe, ou bem atrás do piloto. Só aí uma fila pode ser desfeita.
+function spUnseen(x,s){
+ const p=b.sp,dx=x-p.x,ds=s-p.s,d2=dx*dx+ds*ds
+ return d2>460**2||d2>140**2&&dx*Math.sin(p.yaw)+ds*Math.cos(p.yaw)<-30
+}
 function straightSP(c,dt){
   const coords=c.across?paulista.x:c.indexSP===0||c.indexSP===3?lateralStops:paulista.s
   let gap=Infinity,leader=0
@@ -126,11 +131,11 @@ function straightSP(c,dt){
   const remaining=(end-c.at)*c.dir
   if(remaining<(closed?18:-53)+c.l*.5){
    const spawn=start+c.dir*29
-   if(dx*dx+lat*lat>460**2){
+   if(spUnseen(c.across?c.at:c.track,c.across?c.track:c.at)){
     // Search upstream entries when the first one is occupied or in sight.
     for(const offset of [0,35,70,105]){
-     const entry=spawn+c.dir*offset,near=(c.across?b.sp.x:b.sp.s)-entry
-     if(near*near+lat*lat<=460**2||coords.some(v=>Math.abs(v-entry)<22))continue
+     const entry=spawn+c.dir*offset
+     if(!spUnseen(c.across?entry:c.track,c.across?c.track:entry)||coords.some(v=>Math.abs(v-entry)<22))continue
      if(cars.some(o=>o!==c&&Math.abs((o.across?o.at:o.track)-(c.across?entry:c.track))<12&&
         Math.abs((o.across?o.track:o.at)-(c.across?c.track:entry))<12))continue
      c.at=entry;c.speed=7;break

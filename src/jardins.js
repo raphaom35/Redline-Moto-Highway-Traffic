@@ -93,6 +93,13 @@ function jardimBuild(p,boards){
      p(white,X,.027,-near,.21,.016,3.6)
      for(const k of [-1,1])p(white,X+k*.32,.028,-near-side*1.25,.18,.017,1.45,cube,0,k*side*.49)
     }
+    // Return by lane: U arrow painted before the median head and a board facing each carriageway.
+    const S0=near-side*10,XA=fixed+side*5.9,XB=fixed+side*4.3
+    p(white,XA,.03,-(S0+side*1.5),.18,.017,3)
+    p(white,(XA+XB)/2,.03,-(S0+side*3),1.8,.017,.18)
+    p(white,XB,.03,-(S0+side*1.8),.18,.017,2.4)
+    for(const k of [-1,1])p(white,XB+k*.25,.03,-(S0+side*.85),.18,.017,.7,cube,0,-k*side*.785)
+    boards.push(['NO CRUZAMENTO À FRENTE','RETORNO',fixed+side*.2,-(near+side*4),side>0?0:Math.PI,3.6])
    }
    // Paired tactile pads at crossing landings, flush transitions to the zebra.
    for(const side of [-1,1])for(const endSide of [-1,1]){

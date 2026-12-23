@@ -22,7 +22,7 @@ foreach($s in (Select-String -Path "$dir/index.html" -Pattern 'script src="([^"]
 New-Item -ItemType Directory "$dir/docs","$dir/Unreal"|Out-Null
 Copy-Item -LiteralPath Unreal/Tests -Destination "$dir/Unreal" -Recurse
 $fail=@()
-foreach($suite in 'Bordas','Volta','Pinheiros','Rede','Faixa','JK','Atelier','Entrada','Jardins','Courier','Bike','Traffic','Light'){
+foreach($suite in 'Bordas','Volta','Pinheiros','Rede','Faixa','JK','Atelier','Entrada','Jardins','Courier','Bike','Traffic','Light','Fila','Gps'){
  $opts=@()
  if($suite -eq 'City' -or $suite -eq 'Serra'){$opts=@('-Runs','1')}
  $name=$suite

@@ -39,6 +39,10 @@
 
 Abra sempre a mesma cópia no mesmo perfil do navegador para preservar o progresso local. Outra pasta ou perfil pode ter um saldo diferente.
 
+## Testes da revisão 24
+
+Em `Unreal/Tests`: `FilaWeb.ps1` (filas e seis cruzamentos), `GpsWeb.ps1` (retorno na Faria Lima) e `PicosWeb.ps1` (custo da primeira aparição, frio/quente, parado/movimento). Veja [docs/atualizacao24.md](docs/atualizacao24.md).
+
 ## Origem dos recursos
 
 Asfalto com os mapas PBR do kit do projeto e Asphalt 02 de Rob Tuytel, Poly Haven, CC0. Cor, normal OpenGL e rugosidade estão incorporadas localmente. O céu usa Kloppenheim 06 (Pure Sky) e Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven, CC0. As demais origens do projeto estão no arquivo CREDITOS.md. Three.js usa a licença MIT incluída em vendor/LICENSE. A cidade, os detalhes das motos e o áudio desta etapa foram criados em código.
