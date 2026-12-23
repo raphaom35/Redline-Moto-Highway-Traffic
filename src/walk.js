@@ -1,6 +1,7 @@
 ﻿'use strict'
 // Walking uses the same district coordinates and elevation layers as the bike.
 let pedestrian=null,parkedBike=null
+const walkingDetail=new T.SphereGeometry(.5,10,8)
 function makeWalker(shirt=0){
  const root=new T.Group(),limbs=[]
  root.name='Piloto a pé'
@@ -8,6 +9,12 @@ function makeWalker(shirt=0){
   p(black,0,.99,0,.39,.32,.307,ball)
   p(shirt||0x303944,0,1.29,0,.46,.66,.315,ball)
   if(shirt){
+   p(0x473830,0,1.53,0,.158,.176,.15,ball)
+   p(0x302937,0,1.29,.154,.271,.384,.125,ball)
+   for(const k of [-1,1]){
+    p(0x343740,k*.126,1.33,-.098,.034,.352,.049,ball,-.04,0,k*.09)
+    p(0x9d6145,k*.106,1.642,.01,.046,.067,.043,ball)
+   }
    p(0xab7452,0,1.66,0,.225,.31,.237,ball)
    p(0x292526,0,1.765,.023,.238,.165,.257,ball)
    p(shirt,0,1.45,0,.50,.19,.314,ball)
@@ -60,6 +67,7 @@ function makeWalker(shirt=0){
    shin.rotation.x=-magnitude*(.12+.54*Math.max(0,-side*Math.cos(phase)))
   }
  }
+ if(shirt)root.traverse(o=>{if(o.geometry===ball)o.geometry=walkingDetail})
  return root
 }
 function clearWalker(){
@@ -79,7 +87,10 @@ function walkToggle(){
   flash('De volta à moto');probeAt=-Infinity;return
  }
  if(b.v>.42||Math.abs(b.lift)>.01)return flash('Pare a moto para descer')
- const side=[1,-1].find(k=>noveNext(q,q.x+Math.cos(q.yaw)*k*1.12,q.s-Math.sin(q.yaw)*k*1.12)>=0)
+ const side=[1,-1].find(k=>{
+  const x=q.x+Math.cos(q.yaw)*k*1.12,s=q.s-Math.sin(q.yaw)*k*1.12
+  return onPromenade(x,s)||noveNext(q,x,s)>=0
+ })
  if(!side)return flash('Procure espaço para estacionar')
  if(!pedestrian){pedestrian=makeWalker();scene.add(pedestrian)}
  parkedBike=motorcycle($('paint').value,save.model,checked('wing'),false)

@@ -1,6 +1,6 @@
 ﻿'use strict'
 // Four junctions share one clock. Enter the protected walk phase only after clearing the stripes.
-const jkStreets=[280,500]
+const jkStreets=[jardins.cidade,jardins.jk]
 const jkAxes=[850,1220],jkDurations=[11,2,2,8,2,2,13,1]
 function jkLight(stage,across){
  const i=stage-(across?3:0)
@@ -21,7 +21,7 @@ function jkStep(q,dt){
   const leaving=cars.some(c=>{
    if(!c.city)return false
    const dx=Math.min(...jkAxes.map(x=>Math.abs((c.across?c.at:c.track)-x)))
-   const station=c.across?c.track:c.at,ds=Math.min(Math.abs(station-280),Math.abs(station-500))
+   const station=c.across?c.track:c.at,ds=Math.min(...jkStreets.map(at=>Math.abs(station-at)))
    return dx<(c.across?16+c.l/2:11)&&ds<(c.across?11:16+c.l/2)
   })
   if(leaving){

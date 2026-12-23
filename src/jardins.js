@@ -1,7 +1,8 @@
 ﻿'use strict'
 // Stylised arterial grid. Axes in metres are shared by paving, navigation and traffic.
 const jardins={
- x:[850,1220],s:[110,280,500],names:['Av. Santo Amaro','Av. Brig. Faria Lima','Av. Brasil','Av. Pres. Juscelino Kubitschek','Av. Cidade Jardim']
+ x:[850,1220],s:[110,280,500],names:['Av. Santo Amaro','Av. Brig. Faria Lima','Av. Brasil','Av. Cidade Jardim','Av. Pres. Juscelino Kubitschek'],
+ get brasil(){return this.s[0]},get cidade(){return this.s[1]},get jk(){return this.s[2]}
 }
 function inJardins(x,s){
  if(s<=10||s>=698||x<840||x>=1440)return false
@@ -42,6 +43,11 @@ function jardimBuild(p,boards){
    strip(white,side*9.85,.016,.11,.016)
    strip(0xc3bbb0,side*12.5,.055,4.22,.18)
    strip(0x938f85,side*10.47,.085,.18,.18)
+   if(median||across||x===850){
+    strip(0x807971,side*12.62,.148,3.96,.006,.027)
+    strip(0x655e58,side*10.25,.009,.22,.009)
+    strip(0x888582,side*10.35,.013,.055,.012)
+   }
   }
  }
  function axis(fixed,points,across){
@@ -53,6 +59,13 @@ function jardimBuild(p,boards){
     if(j%5===2)for(const side of [-1,1]){
      const X=x+(across?0:side*11.6),S=s+(across?side*11.6:0)
      p(0x394048,X,4.8,-S,.18,9.6,.18)
+     p(0x545c5f,X,.69,-S,.33,1.17,.33)
+     p(0xd7dbd6,X,1.23,-S,.34,.12,.34)
+     if(j%10===2){
+      p(0x1b423c,X,.671,-S+1.51,.55,1.07,.55)
+      p(0x141a1c,X,1.18,-S+1.51,.57,.148,.58)
+      p(0xa7d0b2,X,1.16,-S+1.51,.58,.035,.59)
+     }
      p(0x646d75,(X+x)/2+side*(across?0:3.8),9.5,-(S+s)/2-side*(across?3.8:0),across?.17:4.2,.15,across?4.2:.17)
      const lx=x+(across?0:side*7.9),ls=s+(across?side*7.9:0)
      lit(0xffedc5,lx,9.37,ls,across?.48:1.25,.14,across?1.25:.48)
@@ -67,6 +80,13 @@ function jardimBuild(p,boards){
      p(white,X,.027,-near,.21,.016,3.6)
      for(const k of [-1,1])p(white,X+k*.32,.028,-near-side*1.25,.18,.017,1.45,cube,0,k*side*.49)
     }
+   }
+   // Paired tactile pads at crossing landings, flush transitions to the zebra.
+   for(const side of [-1,1])for(const endSide of [-1,1]){
+    const d=endSide>0?end:start
+    const pad=(off,t,y,w,l,h,c)=>p(c,across?d+t:fixed+off,y,across?-fixed+off:-d-t,across?l:w,h,across?w:l)
+    for(let k=0;k<6;k++)pad(12.55*side,endSide*(.18+k*.36),.127-.020*k,3.97,.372,.047,0xb7b2aa)
+    for(let k=0;k<5;k++)pad((11.81+k*.29)*side,-endSide*.216,.16,.236,.362,.023,0xe5ac28)
    }
    for(const d of [start-2,end+2])for(let k=-9;k<=9;k++)
     p(white,across?d:fixed+k,.024,across?-fixed+k:-d,across?3.2:.54,.02,across?.54:3.2)
@@ -93,6 +113,43 @@ function jardimBuild(p,boards){
    p(0x273238,x+k*21,4.8,-s,6,.42,34)
    lit(0xffcf88,x+k*23,4.53,s,.21,.12,28)
   }
+  if(x===1174||x===1266||x===898||x===805){
+   const front=x+side*21
+   // Different storefront bays and an upper mechanical floor.
+   for(const dir of [-1,1]){
+    const centre=-s+dir*11.6
+    p(0x17262d,front+side*.16,1.68,centre,.16,3.19,10.56)
+    for(let i=-2;i<=2;i++){
+     p((i+(s/6|0))%3?0x35616b:0x627373,front+side*.28,1.77,centre+i*2,.09,2.86,1.883)
+     p(0x232e37,front+side*.37,1.77,centre+i*2+.96,.18,3.12,.098)
+     if(i%2===0)lit(0xffdfaa,front+side*.41,2.97,s-dir*11.6-i*2,.04,.043,1.67)
+    }
+    p(0x535357,front+side*.48,.32,centre,.8,.53,10.74)
+    for(let k=-2;k<=2;k++)p(0xa39d92,front+side*4.2,.166,centre+k*2.11,6.55,.052,2.07)
+    const tint=(s%5===0)?0x8b4533:0x37585f
+    p(tint,front+side*1.85,3.8,centre,3.72,.6,10.57)
+    for(let k=-3;k<=3;k++)p(0xc8bfab,front+side*3.74,3.8,centre+1.37*k,.046,.57,.058)
+    p(0x3d4a50,x+dir*8,h+9,-s+5,5.2,2.74,6.33)
+    for(let k=0;k<5;k++)p(0x94a0a4,x+dir*8,h+8+k*.45,-s+8.2,5.32,.144,.17)
+   }
+  }
+  if(x===1174||x===1266){
+   // Recessed glazing between paired portal columns on the street side.
+   const face=x+side*21,bronze=(s/48|0)%2===0
+   const metal=bronze?0xa27850:0x96a3ac
+   p(0x182832,face+side*.11,2.16,-s,.19,4.3,9)
+   for(const k of [-1,1]){
+    p(metal,face+side*1.45,2.16,-s+k*4.3,2.9,4.32,.48)
+    p(0x405e68,face+side*.25,1.61,-s+k*.95,.09,3.21,1.84)
+    p(metal,face+side*.34,1.61,-s+k*1.91,.15,3.23,.11)
+    p(steel,face+side*.39,1.19,-s+k*.18,.09,.76,.045)
+    for(let j=0;j<5;j++)p(metal,face+side*1.6,4.35,-s+k*(.4+j*.77),3.2,.21,.15)
+   }
+   if(bronze)for(let y=10;y<h+5;y+=12.8){
+    p(0x454e50,face-side*.98,y,-s,3.7,.52,28)
+    p(0x466039,face+side*.31,y+.55,-s,1.04,.63,26)
+   }
+  }
   if(x===1174||x===1266||x===805||x===898){
    const accent=[0xb85436,0x256861,0xc59a50,0x385478][(s/48|0)%4]
    for(const k of [-1,1]){
@@ -113,12 +170,12 @@ function jardimBuild(p,boards){
   for(const side of [-1,1]){
    p(0x36434b,x+side*10.8,3.9,-s+side*19,.24,7.8,.24)
    p(0x36434b,x+side*7.1,7.65,-s+side*19,7.6,.22,.24)
-   boards.push([jardins.names[j+2].toUpperCase(),x===1220?'FARIA LIMA':'SANTO AMARO',x+side*6.3,-s+side*19,side===1?0:Math.PI,6.78])
+   boards.push([(j===2?'AV. PRES. JK':jardins.names[j+2].toUpperCase()),x===1220?'FARIA LIMA':'SANTO AMARO',x+side*6.3,-s+side*19,side===1?0:Math.PI,6.78])
   }
  }
 }
 // Keep the same approach and initial distance on both paths so branching is continuous.
-const cityPaths=[0,1].map(k=>[500,280].map(end=>freightLoop(k?
+const cityPaths=[0,1].map(k=>[jardins.jk,jardins.cidade].map(end=>freightLoop(k?
  [[1214,116],[856,116],[856,end-6],[1214,end-6]]:
  [[844,104],[1226,104],[1226,end+6],[844,end+6]])))
 function jardimSpawn(c,i,n){
@@ -128,7 +185,7 @@ function jardimSpawn(c,i,n){
  // Seed a few cars in sight of the start while retaining a clear approach.
  const rank=Math.floor(i/2),near=Math.min(3,Math.ceil(count*.42))
  if(rank===count-1&&count>=4){
-  // Seed both directions on JK, including light traffic without a blockage.
+  // Seed both directions on Cidade Jardim, including light traffic without a blockage.
   c.freight.path=pair[1]
   const leg=pair[1].legs[2]
   c.freight.d=leg.start+(1050-leg.x)*leg.u

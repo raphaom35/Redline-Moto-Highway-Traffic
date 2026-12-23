@@ -6,10 +6,10 @@ function curvas(){
   $('spStart').selectedIndex=15;$('density').value=30;$('weather').selectedIndex=4+rain;start();pad=directPad;wet=rain
   const gl=renderer.getContext(),pixel=new Uint8Array(4),samples=[]
   const stride=location.hash==='#continuo'?4:30
-  let ticks=0
+  let ticks=0,worst=[0],count=0,ms=0
   render()
   const q=b.sp
-  const nodes=[[1224.25,283],[853,283],[853,108],[1224.25,108],[1224.25,153]]
+  const nodes=[[1224.25,283],[1224.25,503],[853,503],[853,283],[853,108],[1223,108],[1223,153]]
   const packet=new Uint8Array(64)
   let last=[q.x,q.s],peak=0,entry=0,corner=0
   for(const [i,point] of nodes.entries()){
@@ -20,8 +20,8 @@ function curvas(){
     const remaining=dx*u+ds*v
     if(remaining<5.25){done=true;break}
     if(!i&&remaining<45&&!entry)entry=b.v*3.6
-    const speed=km/3.6
-    const red=i<2&&remaining>=19&&jkLight(q.jk?.stage||0,i===1)!==2
+    const speed=i===6&&q.s<119?5:km/3.6
+    const red=i<4&&remaining>=19&&jkLight(q.jk?.stage||0,i===2)!==2
     const target=red?Math.min(speed,Math.sqrt(Math.max(0,remaining-22)*6)):Math.min(speed,Math.sqrt(Math.max(0,remaining-6)*4+26))
     if(!i&&remaining<7&&!corner)corner=b.v*3.6
     const look=Math.max(5,Math.min(16,b.v*1.28))
@@ -36,18 +36,21 @@ function curvas(){
     step(1/120)
     if(++ticks%stride===0){
      const t=performance.now()
-     hud();render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
-     samples.push(performance.now()-t)
+     const prevProbe=probeAt;hud();render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+     const cost=performance.now()-t
+     samples.push(cost)
+     if(probeAt!==prevProbe){count++;ms+=cost}
+     if(cost>worst[0])worst=[+cost.toFixed(1),Math.round(q.x),Math.round(q.s),probeAt!==prevProbe]
     }
     peak=Math.max(peak,Math.abs(q.yaw-prev))
     if(state!=='play')break
    }
-   if(!done)throw Error('route '+JSON.stringify([i,rain,state,q.x,q.s,q.yaw,b.v,b.t]))
+   if(!done)throw Error('route '+JSON.stringify([i,rain,state,q.x,q.s,q.yaw,b.v,b.t,cars.filter(c=>Math.hypot(c.x,c.z)<12).map(c=>[c.x,c.z,c.l,c.at,c.track])]))
    last=point
   }
   if(!q.finishedLap||q.lap||Math.hypot(q.x-1224.25,q.s-148)>4||gl.getError()!==0)throw Error('finish')
   samples.sort((a,b)=>a-b)
-  results.push([rain,Math.round(b.d),Math.round(b.t),samples.length,+(samples.length*1000/samples.reduce((a,b)=>a+b,0)).toFixed(1),+samples[Math.ceil(samples.length*.95)-1].toFixed(2)])
+  results.push([rain,Math.round(b.d),Math.round(b.t),samples.length,+(samples.length*1000/samples.reduce((a,b)=>a+b,0)).toFixed(1),+samples[Math.ceil(samples.length*.95)-1].toFixed(2),worst,count,+(ms/count).toFixed(1),gl.drawingBufferWidth,gl.drawingBufferHeight])
  }
  return results
 }

@@ -1,12 +1,12 @@
 ﻿'use strict'
 // Fictional compressed western district, metres. The river is the gap between
 // the two bank meshes. Nothing in this corridor is a real-world navigation aid.
-const pin={banks:[1450,1650],crossings:[-500,0,500],names:['Ponte Cidade Universitária','Ponte Eusébio Matoso','Ponte Cidade Jardim'],avenue:'Av. Eusébio Matoso',road:'Marginal Pinheiros'}
+const pin={banks:[1450,1650],crossings:[-500,0,280],names:['Ponte Cidade Universitária','Ponte Eusébio Matoso','Ponte Cidade Jardim'],avenue:'Av. Eusébio Matoso',road:'Marginal Pinheiros'}
 function inPin(x,s){return x>380&&s<=510&&s>=-510}
 function pinAllowed(x,s){
  if(x<=380||x>1660||Math.abs(s)>510)return false
  if(Math.abs(s)<=10)return true
- return pin.banks.some(k=>Math.abs(k-x)<=10)||x>=1440&&Math.abs(Math.abs(s)-500)<=10
+ return pin.banks.some(k=>Math.abs(k-x)<=10)||x>=1440&&pin.crossings.some(at=>Math.abs(s-at)<=10)
 }
 function pinHeight(x){
  const t=clamp((90-Math.abs(x-1550))/90)
@@ -51,7 +51,7 @@ function pinMap(g,q){
  g.strokeStyle='#acbfce'
  for(const s of pin.crossings){g.beginPath();g.moveTo(px(s?1450:370),py(s));g.lineTo(px(1650),py(s));g.stroke()}
  g.fillStyle='#e5f1f5';g.font='bold 10px Arial'
- g.fillText('CIDADE JARDIM',48,19);g.fillText('UNIVERSITÁRIA',46,189)
+ g.fillText('CIDADE JARDIM',48,py(pin.crossings[2]));g.fillText('UNIVERSITÁRIA',46,189)
  g.fillText('PINHEIROS',48,66);g.fillText('REBOUÇAS',12,96);g.fillText('EUSÉBIO',79,116)
  g.fillText('← PAULISTA',9,128)
  g.fillStyle='#f6b344'
@@ -60,7 +60,8 @@ function pinMap(g,q){
  g.fillStyle='white';g.beginPath();g.moveTo(0,-9);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.fill();g.restore()
 }
 // Two concentric rounded rectangular routes, with reversed travel on the outer ring.
-const pinLegs=[[1466,-484,0,1,968],[1466,484,1,0,168],[1634,484,0,-1,968],[1634,-484,-1,0,168]]
+const pinTop=pin.crossings[2]-16,pinSpan=pinTop+484
+const pinLegs=[[1466,-484,0,1,pinSpan],[1466,pinTop,1,0,168],[1634,pinTop,0,-1,pinSpan],[1634,-484,-1,0,168]]
 function riverPose(c,r=c.river){
  if(r.feeder){
   const half=r.length/2,t=r.d%half,sign=r.d<half?1:-1
@@ -92,7 +93,7 @@ function riverSpawn(c,i){
   const radius=7,length=1820+Math.PI*2*radius
   c.river={sign:0,feeder:true,radius,length,d:118+Math.floor(i/3)*length/4}
  }else{
-  const sign=i%3?-1:1,radius=16-sign*5.6,arc=radius*Math.PI/2,length=2272+4*arc
+  const sign=i%3?-1:1,radius=16-sign*5.6,arc=radius*Math.PI/2,length=2*(168+pinSpan)+4*arc
   c.river={sign,radius,arc,length,d:(210+Math.floor(i/3)*length/4+85*(sign<0))%length}
  }
  c.speed=12;c.goal=16+i%4;c.loop=c.park=null
@@ -182,7 +183,7 @@ function pinBuild(p,boards){
   }
  }
  for(const x of pin.banks)for(let s=-488;s<490;s+=4){
-  if(Math.abs(s)<12||x===1450&&(Math.abs(s-280)<14||s>486))continue
+  if(Math.abs(s)<12||Math.abs(s-pin.crossings[2])<14||x===1450&&s>486)continue
   for(const side of [-1,1]){
    p(0xfab635,x+side*.18,.018,-s,.13,.02,4)
    p(white,x+side*9.73,.018,-s,.14,.022,4)

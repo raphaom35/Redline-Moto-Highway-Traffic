@@ -93,14 +93,14 @@ for(let i=0;i<96;i++){
  brush.beginPath();brush.moveTo(256,474);brush.lineTo(cx,cy);brush.stroke()
 }
 for(let i=0;i<154;i++){
- const angle=firRandom()*Math.PI*2,radius=Math.sqrt(firRandom())*191
+ const angle=firRandom()*Math.PI*2,radius=Math.sqrt(firRandom())*(165+28*Math.cos(angle*5))
  const cx=256+Math.cos(angle)*radius,cy=246+Math.sin(angle)*radius*.84
  for(let j=0;j<114;j++){
   const a=firRandom()*Math.PI*2,r=Math.sqrt(firRandom())*52
   const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r
-  const light=16+firRandom()*14+(cy-y)*.18+(256-y)*.041
+  const light=20+firRandom()*18+(cy-y)*.28+(256-y)*.056
   brush.fillStyle='hsl('+(80+firRandom()*25)+',33%,'+light+'%)'
-  brush.beginPath();brush.ellipse(x,y,5+firRandom()*8,3+firRandom()*4,a,0,Math.PI*2);brush.fill()
+  brush.beginPath();brush.ellipse(x,y,3.5+firRandom()*8,2+firRandom()*3,a,0,Math.PI*2);brush.fill()
  }
 }
 const leafMap=new T.CanvasTexture(foliage)
@@ -125,7 +125,14 @@ function cityShader(shader){
   float vertical=step(.5,abs(vNormal.y));
   float glass=frame*(1.-vertical);
   vec3 shade=mix(vec3(.035,.054,.074),vec3(.14,.23,.31),q.y*.52+randomRoom*.48);
-  shade*=.7+.3*smoothstep(.0,.09,q.x);
+  // Recessed window reveals, slatted blinds and a narrow metal sill.
+  float detail=1.-smoothstep(35.,135.,length(vViewPosition));
+  float reveal=smoothstep(.052,.114,q.x)*smoothstep(.10,.16,q.y)*smoothstep(.0,.055,.87-q.y);
+  float slats=smoothstep(.75,.95,fract(q.y*14.))*step(.63,randomRoom)*step(.38,q.y);
+  shade*=mix(1.,(.46+.54*reveal)*(1.-.33*slats),detail);
+  shade+=vec3(.07,.092,.12)*smoothstep(.51,.96,q.y)*detail;
+  diffuseColor.rgb*=.85+.13*fract(wall.z*.147)+.04*randomRoom;
+  diffuseColor.rgb+=.085*detail*step(.075,q.y)*step(q.y,.103)*(1.-vertical);
   shade+=vec3(.23,.105,.056)*smoothstep(.0,22.,wall.y)*(1.-cityNight);
   float litWindow=step(.955-cityNight*.19,randomRoom)*glass;
   float blind=step(q.y,.18+.53*fract(randomRoom*7.53));

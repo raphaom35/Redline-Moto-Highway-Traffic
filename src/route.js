@@ -11,14 +11,14 @@ wearMap.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 // Local reflections are captured without the bike to avoid texture feedback.
 const paintTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
 const surfaceWater={value:0}
-const paintCamera=new T.CubeCamera(.18,560,paintTarget)
+const paintCamera=new T.CubeCamera(.18,110,paintTarget)
 let probeYaw=0,probeDistrict=false
 let probeAt=-Infinity,probeX=0,probeDark=-1,probeWet=-1,probeWeather=-1
 function refreshPaint(){
  if(!bike.visible||state==='fall')return
  const s=b.d+b.origin,weather=idx('weather')
  const yaw=b.sp?.yaw||0
- if(probeDistrict===!!b.sp&&Math.cos(yaw-probeYaw)>.989&&Math.abs(s-probeAt)<9&&Math.abs(bike.position.x-probeX)<2.4&&Math.abs(dark-probeDark)<.07&&
+ if(probeDistrict===!!b.sp&&Math.cos(yaw-probeYaw)>.963&&Math.abs(s-probeAt)<[17,15,12,9][idx("quality")]&&Math.abs(bike.position.x-probeX)<2.4&&Math.abs(dark-probeDark)<.07&&
     Math.abs(wet-probeWet)<.1&&weather===probeWeather)return
  const shadows=renderer.shadowMap.autoUpdate
  bike.visible=false
@@ -85,13 +85,15 @@ const reflection=new T.WebGLRenderTarget(512,288,{generateMipmaps:false})
 const mirrored=new T.PerspectiveCamera(),reflectionMatrix=new T.Matrix4()
 const rainMix={value:0},aim=new T.Vector3()
 function drawRoadReflection(){
- rainMix.value=wet*(!b.sp&&sector(b.d+b.origin)===2?.38:1)
+ const covered=b.sp?noveCover(b.sp)>.35:sector(b.d+b.origin)===2
+ rainMix.value=covered?0:wet
  if($('quality').selectedIndex===0){rainMix.value=0;return}
  if(rainMix.value<.04){rainMix.value=0;return}
- const scale=[.25,.33,.5,.75][$('quality').selectedIndex]
+ const scale=[.25,.29,.4,.7][$('quality').selectedIndex]
  reflection.setSize(Math.min(1440,Math.ceil(renderer.domElement.width*scale)),Math.min(810,Math.ceil(renderer.domElement.height*scale)))
  cam.updateMatrixWorld()
- mirrored.projectionMatrix.copy(cam.projectionMatrix)
+ mirrored.aspect=cam.aspect;mirrored.fov=cam.fov;mirrored.near=cam.near
+ mirrored.far=[64,80,128,225][idx('quality')];mirrored.updateProjectionMatrix()
  mirrored.position.copy(cam.position);mirrored.position.y*=-1
  cam.getWorldDirection(aim);aim.y*=-1
  mirrored.up.set(0,1,0).applyQuaternion(cam.quaternion);mirrored.up.y*=-1
@@ -215,9 +217,31 @@ function bend(shader){
    float shoulder=smoothstep(5.64,7.46,across+chips.r*.22);
    vec2 metres=freeRide>.5?vMapUv*11.16:vec2(groundXZ.x,routeD-groundXZ.y);
    if(freeRide>.5){compacted=0.;shoulder=0.;across=0.;}
-   vec3 wear=texture2D(wearMap,metres/vec2(16.,80.)+vec2(.5,0.)).rgb;
+   // noveSurface UV origin in metres. Keep wear locked to the avenue, even in turns.
+   vec2 wearUV=metres/vec2(16.,80.)+vec2(.5,0.);
+   if(freeRide>.5){
+    vec2 avenue=metres-vec2(1133.,130.);
+    float lane=abs(avenue.x);
+    float crossLane=min(abs(avenue.y-110.),min(abs(avenue.y-280.),abs(avenue.y-500.)));
+    float edge=clamp(1.-smoothstep(.5,1.5,abs(crossLane-9.6)),0.,1.);
+    float sideStreet=smoothstep(-378.,-361.,avenue.x)*(1.-smoothstep(215.,225.,avenue.x))*smoothstep(11.,20.,lane);
+    shoulder=edge*sideStreet;
+    float transverse=sideStreet*(1.-smoothstep(.06,.54,abs(min(abs(crossLane-2.25),abs(crossLane-6.1))-.79)));
+    float junction=min(abs(avenue.y-110.),min(abs(avenue.y-280.),abs(avenue.y-500.)));
+    float avenueMask=(1.-smoothstep(9.,10.,lane))*smoothstep(10.,19.,junction)
+                      *smoothstep(10.,24.,avenue.y)*(1.-smoothstep(684.,698.,avenue.y));
+    float track=abs(min(abs(lane-4.1),abs(lane-8.))-.79);
+    compacted=transverse+avenueMask*(1.-smoothstep(.08,.49,track));
+    wearUV=mix(wearUV,metres.yx/vec2(16.,80.),sideStreet*(1.-smoothstep(9.,10.,crossLane)));
+    wearUV.x=mix(clamp(wearUV.x,0.,1.),.5+(lane-4.1)/16.,avenueMask);
+    wearUV.y+=avenueMask*(.17*sin(avenue.y*.029)+step(0.,avenue.x)*.37);
+   }
+   vec3 wear=texture2D(wearMap,wearUV).rgb;
    float dust=texture2D(grain,metres*vec2(.31,.048)).g;
    diffuseColor.rgb*=mix(.84,1.21,dust)*(.65+.81*wear.r)*(1.-.12*compacted);
+   float patchEdge=abs(fract(metres.y*.043+metres.x*.013+.029*dust)-.5);
+   float seal=(1.-smoothstep(.0005,.0026,patchEdge))*closeRoad;
+   diffuseColor.rgb*=1.-.34*seal;
    diffuseColor.rgb*=vec3(1.08,1.054,1.01)*(1.-.34*wear.b);
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.26,1.12,.92)+.015,shoulder);
    diffuseColor.rgb*=1.-.31*smoothstep(6.85,7.66,across);
@@ -236,14 +260,14 @@ function bend(shader){
     vec2 q=reflected.xy/reflected.w*.5+.5;
     vec2 grit=texture2D(grain,vMapUv*2.).rg-.3;
     float asphaltVariation=texture2D(grain,vMapUv*.43).g;
-    float wetFilm=smoothstep(.11,.53,asphaltVariation);
+    float wetFilm=smoothstep(.11,.39,asphaltVariation+freeRide*(.12*compacted-.08*wear.b+.075*shoulder));
     vec2 uv=clamp(q+grit*vec2(.018,.096)*(1.23-wetFilm*.76),.003,.997);
     vec3 reflectionColor=texture2D(mirrorTex,uv).rgb*.54;
     vec2 blur=vec2(.001,.004+.007*(1.-wetFilm));
     reflectionColor+=.23*(texture2D(mirrorTex,uv+blur).rgb+texture2D(mirrorTex,uv-blur).rgb);
     float grazing=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
     float film=clamp((1.-roughnessFactor)*rainMix*(.13+.42*grazing),0.,.48);
-    outgoingLight=mix(outgoingLight,reflectionColor,film*(.52+.48*wetFilm));
+    outgoingLight=mix(outgoingLight,reflectionColor,film*(.36+.64*wetFilm));
    }
    float roadStation=mod(routeD-groundXZ.y,1600.);
    if(freeRide<.5&&roadStation>400.&&roadStation<800.){
@@ -409,7 +433,7 @@ function updateRoute(){
  bikeFinish.clearcoatRoughness=.085-.045*wet
  glazing.envMapIntensity=lit.envMapIntensity*1.24
  beam.position.set(b.x,1,-1.2);beam.target.position.set(b.x,0,-19)
- rain.visible=rain.visible&&!inside
+ rain.visible=rain.visible&&!inside&&!(b.sp&&noveCover(b.sp)>.35)
  noveLighting(b.sp)
 }
 function configureDepth(){

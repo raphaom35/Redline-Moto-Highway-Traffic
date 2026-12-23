@@ -5,10 +5,15 @@ function resize(){
  const preset=$('quality').selectedIndex
  renderer.setPixelRatio(Math.min([.72,.9,1.5,2][preset],devicePixelRatio))
  renderer.shadowMap.enabled=preset>0
+ const size=[768,1024,1536,2048][preset]
+ if(sun.shadow.mapSize.x!==size){
+  sun.shadow.mapSize.set(size,size)
+  sun.shadow.map?.dispose();sun.shadow.map=null
+ }
  renderer.setSize(innerWidth,innerHeight)
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
 }
-onresize=resize;resize()
+onresize=resize
 const hemi=new T.HemisphereLight(0xfff6ec,0x70829a,1.65),sun=new T.DirectionalLight(0xffdfbc,2)
 sun.position.set(-12,16,-28);scene.add(sun,hemi)
 renderer.shadowMap.enabled=true
@@ -19,6 +24,7 @@ Object.assign(sun.shadow.camera,{left:-21,right:21,top:21,bottom:-21,near:.1,far
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias=.018
 sun.shadow.bias=-.0002
+resize()
 const loader=new T.TextureLoader()
 const panorama=loader.load(texData[0])
 const daylight=loader.load(dayImage)
@@ -82,20 +88,20 @@ function build(draw,paintColor=null){
 function wheel(p,x,y,z,w,d){
  p(rubber,x,y,z,d,w,d,tube,0,0,Math.PI/2)
  p(steel,x,y,z,d*.65,w+.012,d*.65,tube,0,0,Math.PI/2)
- p(black,x,y,z,d*.47,w+.02,d*.47,tube,0,0,Math.PI/2)
+ p(0x31383f,x,y,z,d*.56,w+.02,d*.56,tube,0,0,Math.PI/2)
 }
 const tire=new T.LatheGeometry([[.21,-.075],[.27,-.104],[.30,-.099],[.325,-.064],[.332,0],[.325,.064],[.30,.099],[.27,.104],[.21,.075]].map(v=>new T.Vector2(...v)),56)
 function sportWheel(p,z,w,color){
  p(0x121214,0,.334,z,1,w,1,tire,0,0,Math.PI/2)
- p(0x292a2f,0,.334,z,.15*w,.46,.46,tube,0,0,Math.PI/2)
+ p(0x292a2f,0,.334,z,.08,.24*w,.08,tube,0,0,Math.PI/2)
  for(const s of [-1,1]){
-  p(color,s*.077*w,.334,z,.007,.444,.444,tube,0,0,Math.PI/2)
-  p(black,s*.083*w,.334,z,.009,.415,.415,tube,0,0,Math.PI/2)
+  p(color,s*.077*w,.334,z,1,1,1,rimLine)
+  p(black,s*.083*w,.334,z,1,1,1,rimHoop)
   for(let i=0;i<7;i++){
    const a=i*2*Math.PI/7
    p(0x686975,s*.09*w,.334+.1*Math.cos(a),z+.1*Math.sin(a),.017,.21,.022,cube,a+.16)
   }
-  p(steel,s*.103*w,.334,z,.014,.24,.24,tube,0,0,Math.PI/2)
+  p(steel,s*.103*w,.334,z,.24,.014,.24,tube,0,0,Math.PI/2)
  }
 }
 function motorcycle(color,type,wing,rider=true){
@@ -104,7 +110,17 @@ function motorcycle(color,type,wing,rider=true){
   const tall=type===3?.13:0,reach=type===4?.23:0
   sportWheel(p,.73,1,color);sportWheel(p,-.73-reach,.72,color)
   p(black,0,.5,0,.49,.53,.89,ball)
-  p(color,0,.7,-.33,.61,.62,1,ball)
+  // Compact tank on the Vela, shorter shrouds on the exposed Fera engine.
+  p(color,0,.7,-.33,type===0?.49:.61,type===4?.49:.62,type===0?.81:1,ball)
+  p(steel,0,type===4?.945:1.01,-.33,.089,.012,.089,tube)
+  if(type===3){
+   p(color,0,.89,-.879,.244,.054,.47,ball,-.12)
+   p(0x27374b,0,1.29,-.69,.381,.34,.072,ball,.37)
+  }
+  if(type===4){
+   p(carbon,0,.835,-.86,.239,.17,.239,tube,Math.PI/2)
+   p(0xfff3cc,0,.835,-.951,.2,.018,.2,tube,Math.PI/2,0,0,true)
+  }
   p(color,0,.84+tall,.54,.48,.21,1.05,ball,-.22)
   p(black,0,.899+tall,.81,.387,.123,.55,ball,-.22)
   p(black,0,.89+tall,.27,.45,.12,.73,ball)
@@ -112,7 +128,11 @@ function motorcycle(color,type,wing,rider=true){
   p(white,0,.69+tall,.98,.175,.096,.018,cube,-.25)
   for(let j=-2;j<=2;j++)p(black,j*.029,.69+tall,.995,.017,.043,.006,cube,-.25)
   p(black,0,1.02+tall,-.55,.88,.046,.05)
-  p(0x27374b,0,1.04+tall,-.68,.43,.33,.12,cube,.48)
+  if(type!==4){
+   p(0x1a2231,0,1.015+tall,-.665,.418,.312,.233,ball,.48)
+   p(0x27374b,0,1.107+tall,-.661,.381,.275,.098,ball,.5)
+   p(0xfff3cc,0,.965+tall,-.768,.262,.068,.046,ball,.4,0,0,true)
+  }
   if(wing)p(color,0,1.04+tall,.93,.68,.035,.16)
   for(const s of [-1,1]){
    p(0xff2510,s*.076,.957+tall,1.033,.154,.025,.034,cube,0,s*.36,s*.24,true)
@@ -126,16 +146,40 @@ function motorcycle(color,type,wing,rider=true){
    p(black,s*.225,.424,.23,.139,.27,.156,ball,-.42)
    }
    p(steel,s*.162,.355,.73,.055,.069,.069,tube,0,0,Math.PI/2)
-   p(steel,s*.13,.67,-.64-reach/2,.05,.81,.05,tube,.28+reach)
+   const rise=.69+tall,run=.18+reach
+   p(steel,s*.13,.334+rise/2,-.73-reach+run/2,.05,Math.hypot(rise,run)+.04,.05,tube,Math.atan2(run,rise))
    p(black,s*.14,.35,.42,.064,.085,.71)
-   p(color,s*.215,.64,-.369,.187,type===2?.66:.39,.78,ball,.52)
+   p(color,s*.215,.64,-.369,.187,type===1?.2:.39,type===1?.49:.78,ball,.52)
+   for(let j=0;j<6;j++){
+    const a=j*Math.PI/3
+    p(alloy,s*.307,.45+.081*Math.cos(a),-.112+.081*Math.sin(a),.012,.01,.012,tube,0,0,Math.PI/2)
+   }
+   // Family-specific side trim and hardware.
+   p(0x14171b,s*.38,1.022+tall,-.55,.063,.141,.063,tube,0,0,Math.PI/2)
+   p(alloy,s*.376,1.017+tall,-.609,.137,.013,.018,cube,0,s*.22)
+   if(type===0){
+    p(0x262b33,s*.196,.56,.468,.081,.419,.07,tube,-.23)
+    for(let i=0;i<8;i++)p(0xc26b30,s*.196,.418+i*.036,.503-i*.008,.09,.014,.09,tube,-.23)
+   }
+   if(type===3){
+    p(carbon,s*.299,.739,.687,.189,.316,.445,cube,-.09)
+    p(0x68737d,s*.398,.746,.688,.017,.262,.4,cube,-.09)
+    for(let k of [-1,1])p(black,s*.412,.75,.69+k*.125,.016,.299,.027,cube,-.09)
+   }
+   if(type===4)for(let k of [-1,1])for(let j=0;j<6;j++)p(steel,s*.199,.48+j*.034,-.186+k*(.131+j*.017),.146,.017,.19,cube,k*.38)
+   if(type===1)for(let j=0;j<6;j++)p(steel,s*.264,.477+j*.021,.068,.075,.008,.157)
+   if(type===3)p(black,s*.13,.526,-.68,.078,.302,.078,tube,.28)
+   if(type===4)p(steel,s*.26,.279,.431,.106,.917,.106,tube,1.49)
    p(0x1e2229,s*.281,.62,-.373,.061,.24,.43,ball,.51)
    for(let j=0;j<3;j++)p(color,s*.311,.6+j*.043,-.363,.026,.021,.26,ball,.24)
    p(color,s*.158,.296,-.16,.156,.167,.74,ball,.13)
    p(black,s*.249,.45,-.112,.091,.26,.26,tube,0,0,Math.PI/2)
    p(0x78624a,s*.295,.45,-.112,.017,.212,.212,tube,0,0,Math.PI/2)
    p(steel,s*.297,.395,.149,.053,.054,.22,ball)
+   p(black,s*.399,1.091+tall,-.58,.018,.18,.018,tube,-.39,0,-s*.39)
    p(black,s*.43,1.16+tall,-.61,.19,.1,.08,ball)
+   p(steel,s*.43,1.16+tall,-.581,.155,.076,.031,ball)
+   p(gold,s*.129,.402,-.65-reach,.046,.102,.059,cube,.29)
    p(0x454751,s*.24,.43,.58,.128,.53,.128,tube,1.24)
    for(const j of [-1,1])p(steel,s*.24,.43+j*.075,.58+j*.217,.134,.027,.134,tube,1.24)
    p(steel,s*.24,.52,.84,.109,.05,.109,tube,1.24)
@@ -292,6 +336,19 @@ function car(type,color){
    p(black,x,.647,end+.034,.022,.057,.003)
    p(white,x,.647+(j%2?.009:-.009),end+.036,.013,.008,.002)
   }
+  // Recessed plate lamps, rubber seals and variant-specific reflectors.
+  for(const k of [-1,1]){
+   p(0xffecc7,k*.141,.733,end+.035,.084,.012,.018,cube,0,0,0,true)
+   if(long){
+    for(let j=0;j<6;j++)p(0xffa447,k*.929,.639,-end+.48+j*(l-.96)/5,.029,.042,.14,cube,0,0,0,true)
+   }else{
+    p(0x12171d,k*.899,.739,.078,.013,.423,.012,cube,.14)
+    p(0x2b303a,k*.876,1.047,-.25*l,.029,.067,.212,ball)
+    p(0x272e35,k*.313,.328,end-.037,.174,.119,.146,ball)
+    if(type===2)for(const j of [-1,1])p(steel,k*.632,h+.051,j*.47,.051,.075,.091)
+    if(type===2)p(0x31373d,k*.632,h+.1,0,.063,.051,1.24)
+   }
+  }
   p(carbon,0,.792,end+.012,.752,.034,.025)
   p(alloy,0,.846,end+.018,.105,.065,.023,ball)
   p(carbon,0,.845,end+.028,.064,.037,.015,ball)
@@ -358,7 +415,7 @@ function car(type,color){
  signal.scale.set(.15,.14,.07);signal.position.set(0,.87,l/2+.025);obj.add(signal)
  const brake=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xff1000}))
  brake.scale.set(1.55,.06,.04);brake.position.set(0,.95,l/2+.03);obj.add(brake)
- const spokes=new T.InstancedMesh(spokeGeometry,lit,28)
+ const spokes=new T.InstancedMesh(spokeGeometry,lit,32)
  spokes.frustumCulled=false
  obj.add(spokes)
  obj.scale.x=halfWidth/.945
@@ -371,10 +428,18 @@ function positionVehicle(car){
  if(!car.obj.visible)return
  car.obj.position.set(car.x,b.sp?car.elevation:0,-car.z)
  if(cityCoupe(car))return
- car.spokes.visible=Math.abs(car.z)<38
+ const radius=[18,26,38,48][$('quality').selectedIndex]+(car.spokes.visible?4:0)
+ car.spokes.visible=car.x*car.x+car.z*car.z<radius*radius
  if(!car.spokes.visible)return
  let i=0
  for(const side of [-1,1])for(const axle of [-1,1])for(let j=0;j<7;j++){
+  if(j===0){
+   hubPart.position.set(side*.996,.32,axle*car.l*.31)
+   hubPart.rotation.x=-car.rotation
+   hubPart.scale.set(1.3,.37,2.2);hubPart.updateMatrix()
+   car.spokes.setMatrixAt(i++,hubPart.matrix)
+   hubPart.scale.set(1,1,1)
+  }
   const a=j*2*Math.PI/7-car.rotation
   hubPart.position.set(side*.99,.32+.109*Math.cos(a),axle*car.l*.31+.109*Math.sin(a))
   hubPart.rotation.x=a+.13
@@ -480,7 +545,12 @@ const chunks=Array.from({length:10},(_,i)=>{
  scene.add(chunk);return chunk
 })
 const rain=build(p=>{
- for(let i=0;i<700;i++)p(0xb4cbda,Math.random()*28-14,Math.random()*17-3,8-Math.random()*44,.012,.48,.012,cube,-.38,0,0,true)
+ let seed=63904
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ for(let i=0;i<680;i++){
+  const thickness=.005+.006*rnd()
+  p(i%5?0x728898:0xb6c6d1,rnd()*28-14,rnd()*17-3,8-rnd()*44,thickness,.17+.28*rnd(),thickness,cube,-.28-rnd()*.14,.08,.028,true)
+ }
 })
 scene.add(rain)
 rain.children.forEach(m=>m.castShadow=false)
@@ -513,9 +583,9 @@ function environment(distance,time,dark,wet){
  scene.fog.density=.006+.006*wet
  if(twilight)scene.fog.color.lerp(sunsetColor,.32*twilight*(1-wet))
  scene.fog.color.lerp(new T.Color(0x52435c),cityInfluence*dark*.63)
- sun.intensity=2.55*(1-.94*dark)*(1-.72*wet);hemi.intensity=.85-dark*.56
+ sun.intensity=2.55*(1-.94*dark)*(1-.72*wet);hemi.intensity=.89-dark*.52
  if(noon){
-  sun.intensity=3.62;hemi.intensity=.92
+  sun.intensity=3.38;hemi.intensity=1.03
   scene.fog.color.set(0xb6c6d2);scene.fog.density=.0054
  }
  lit.envMapIntensity=1.02-dark*.96

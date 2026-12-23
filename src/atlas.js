@@ -4,10 +4,10 @@
 const atlas={nodes:[],edges:[],places:[
  ['Praça Aurora',395,-440],['Av. Paulista',0,188],['Ibirapuera',850,1170],
  ['Marginal Tietê',850,-1200],['Marginal Pinheiros',1450,0],['Ponte dos Remédios',850,-1300],
- ['Nove de Julho',-180,314],['23 de Maio',0,1000],['Rebouças',850,0],['Cidade Jardim',1550,500],
+ ['Nove de Julho',-180,314],['23 de Maio',0,1000],['Rebouças',850,0],['Ponte Cidade Jardim',1550,jardins.cidade],
  ['Cebolão',1450,-1200],['Rua Augusta',96,188],['Mercado',250,-240],
  ...stops16.map(a=>[a.label,a.x,a.s]),['Estacionamento',695,-465],['Viela do Sol',125,-800],['Circuito Centro',-470,188],['Redline Motors',-595,188],['Alameda Central',-700,440],['Jardim do Oeste',-700,-640],['Galpões do Tietê',250,-1170],
- ...[[850,370],[1220,190],[1090,110],[1010,280],[1170,500]].map(([x,s],i)=>[jardins.names[i],x,s])
+ ...[[850,370],[1220,190],[1090,110],[1010,jardins.cidade],[1170,jardins.jk]].map(([x,s],i)=>[jardins.names[i],x,s])
 ],index:0,selection:null}
 function makeAtlas(){
  if(atlas.nodes.length)return
@@ -41,8 +41,8 @@ function makeAtlas(){
  horizontal(0,[370,850,1220,1450,1650])
  for(const x of jardins.x)vertical(x,[0,...jardins.s,708])
  for(const s of jardins.s)horizontal(s,s===110?jardins.x:[850,1220,1450])
- for(const x of [1450,1650])vertical(x,x===1450?[-500,0,280,500]:[-500,0,500])
- for(const s of [-500,500])horizontal(s,pin.banks)
+ for(const x of pin.banks)vertical(x,[-500,0,jardins.cidade,jardins.jk])
+ for(const s of [-500,jardins.cidade])horizontal(s,pin.banks)
  vertical(1450,[-500,-1200,-1400])
  for(const s of tiete.banks)horizontal(s,tiete.bridges)
  for(const x of [250,850])vertical(x,[-1200,-1400])
@@ -94,6 +94,18 @@ function directions(q,dest){
  points.push(from);points.reverse()
  return {points,length:length+Math.hypot(from.x-q.x,from.s-q.s)}
 }
+// Draw the selected carriageway without changing the graph or turn angles.
+function routeLine(points){
+ const out=[]
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i]
+  if(a.x===1220&&b.x===1220&&a.s!==b.s&&Math.max(a.s,b.s)<=708&&Math.min(a.s,b.s)>=0){
+   const x=1220+4.25*Math.sign(b.s-a.s)
+   out.push({x,s:a.s},{x,s:b.s})
+  }else if(a.x!==b.x||a.s!==b.s)out.push(a,b)
+ }
+ return out
+}
 function guide(q){
  if(!q.goal)return ''
  const route=directions(q,q.goal)
@@ -136,7 +148,8 @@ function atlasDraw(g,q,full=false){
  g.fillRect(X(250),Y(-240),zoom*290,zoom*400)
  g.fillStyle='#364955';g.fillRect(X(590),Y(-402),210*zoom,76*zoom)
  for(const e of atlas.edges)line([e.a,e.b],e.layer?'#92a8bf':'#547283',full?4:5)
- if(route)line(route.points,'#43f6cb',full?5:4)
+ drawDistrictEnds(g,X,Y)
+ if(route)line(routeLine(route.points),'#43f6cb',full?5:4)
  if(full){
   g.fillStyle='#a5c1cd';g.font='bold 12px system-ui'
   for(const [name,x,s] of [['PAULISTA',15,550],['IBIRAPUERA',780,880],['PINHEIROS',1130,-88],['JARDINS',910,425],['TIETÊ',600,-1344],['VILA AURORA',260,-350],['CENTRO',-670,295],['OESTE',-658,-384]])g.fillText(name,X(x),Y(s))

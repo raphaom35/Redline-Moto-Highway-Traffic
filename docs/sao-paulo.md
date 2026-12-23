@@ -2,7 +2,7 @@
 
 [Entrar na Paulista](../index.html#sp) · [Paulista durante o dia](paulista.png) · [Conversão para a Augusta à noite](augusta.png)
 
-No menu, selecione **São Paulo • Mundo aberto** e pressione X ou Enter. O início padrão fica na Paulista, a 90 m da Augusta. Também é possível escolher os dois sentidos da Nove de Julho e da 23 de Maio. Para experimentar a primeira curva, reduza para perto de 30 km/h, incline pelo analógico esquerdo ao entrar na faixa de pedestres e centralize quando a moto alinhar com a nova rua. Pelo teclado, use W, S, A e D. Simulação leve e Arcade ajudam no alinhamento. No nível Simulação o piloto controla a saída da curva. O minimapa acompanha a posição da moto e mostra os carros em amarelo. O painel exibe a próxima transversal e a contagem de vias visitadas. Para voltar à Costa Sul, pause, saia da partida e selecione Passeio livre.
+No menu, selecione **São Paulo • Mundo aberto** e pressione X ou Enter. O início padrão fica na Faria Lima. Para começar a 90 m da Augusta, escolha Paulista. Também é possível escolher os dois sentidos da Nove de Julho e da 23 de Maio. Para experimentar a primeira curva, reduza para perto de 30 km/h, incline pelo analógico esquerdo ao entrar na faixa de pedestres e centralize quando a moto alinhar com a nova rua. Pelo teclado, use W, S, A e D. Simulação leve e Arcade ajudam no alinhamento. No nível Simulação o piloto controla a saída da curva. O minimapa acompanha a posição da moto e mostra os carros em amarelo. O painel exibe a próxima transversal e a contagem de vias visitadas. Para voltar à Costa Sul, pause, saia da partida e selecione Passeio livre.
 
 ## Traçado e origem
 
@@ -20,7 +20,7 @@ Antes da extensão ao Ibirapuera, a malha de paulista.js e nove.js tinha 18 cruz
 
 - [x] Primeiro distrito independente no navegador, com escolha de ruas, retorno no perímetro, minimapa, placas e sinalização.
 - [x] Trânsito bidirecional com a densidade escolhida no menu, frenagem e fases de semáforo. Os veículos de passagem seguem em linha reta e reaparecem nos acessos externos. Duas rotas locais adicionais usam conversões à direita quando há veículos suficientes.
-- [/] Ampliar o distrito com topografia e quarteirões mais fiéis. A Nove de Julho e a 23 de Maio têm rampas. Os quarteirões ainda são planos. Os cruzamentos têm um ciclo comum, sem pedestres. O retorno nos limites reposiciona a direção da moto automaticamente.
+- [/] Ampliar o distrito com topografia e quarteirões mais fiéis. A Nove de Julho e a 23 de Maio têm rampas. Os quarteirões ainda são planos. Os cruzamentos têm um ciclo comum, sem pedestres. Nos limites comuns, a moto perde velocidade e acompanha a via lateral sem inverter a direção de uma vez.
 - [/] Adicionar conversões dos motoristas e prioridade nos cruzamentos. Validar filas com a moto atravessando e com chuva.
 - [x] Criar um corredor rebaixado na Nove de Julho, sob a Paulista, com acessos pelos bairros e colisão separada por altura.
 - [x] Ligar a Paulista e a Brigadeiro à região do Ibirapuera e à 23 de Maio.
@@ -32,7 +32,7 @@ Antes da extensão ao Ibirapuera, a malha de paulista.js e nove.js tinha 18 cruz
 
 ## Verificação
 
-Unreal/Tests/PaulistaWeb.ps1 cria uma cópia isolada no Chrome. Verifica continuidade dos eixos, bloqueio de quarteirão, conversões à direita e à esquerda com relatórios simulados, retorno no limite, três condições de iluminação, quatro orientações, ida e volta à Costa Sul e integridade do objeto de progresso. Com 35 veículos durante 60 s de tempo simulado e a moto parada, o teste verificou a linha de retenção em cada passo a 120 Hz e as sobreposições a cada 100 ms. A execução de referência terminou sem cruzar a linha no vermelho e sem sobreposições nas amostras. Não cobre todas as interações com a moto em movimento.
+Unreal/Tests/PaulistaWeb.ps1 cria uma cópia isolada no Chrome. Verifica continuidade dos eixos, bloqueio de quarteirão, conversões à direita e à esquerda com relatórios simulados, contenção no limite, contato com guias, impactos em barreiras, três condições de iluminação, quatro orientações, ida e volta à Costa Sul e integridade do objeto de progresso. Com 35 veículos durante 60 s de tempo simulado e a moto parada, o teste verificou a linha de retenção em cada passo a 120 Hz e as sobreposições a cada 100 ms. A execução de referência terminou sem cruzar a linha no vermelho e sem sobreposições nas amostras. Não cobre todas as interações com a moto em movimento.
 
 O ensaio de desempenho usou Chrome headless, ANGLE D3D11, NVIDIA GeForce RTX 4060 e 1184 × 665. Após 12 quadros de aquecimento, 120 quadros com avanço de 1/60 s por quadro, física, IA, HUD periódico, renderização e leitura de pixel mediram 258 FPS e 4,9 ms no percentil 95. Foram percorridos 29,46 m incluindo o aquecimento. Esse ensaio curto e sem sincronização da tela não garante o desempenho sustentado no jogo.
 
@@ -127,6 +127,29 @@ O teste percorre os acessos em passos de 1/120 s com velocidade controlada, veri
 
 ## Jardins
 
-O início padrão fica na Av. Brigadeiro Faria Lima. No sentido da largada, a primeira conversão é a Av. Presidente Juscelino Kubitschek. A próxima é a Av. Cidade Jardim. As duas ligam os eixos Faria Lima e Santo Amaro a Pinheiros. A Av. Brasil une os dois eixos do lado da Rebouças. O traçado é compacto e fictício. Os nomes servem para orientar a exploração dentro do jogo.
+O início padrão fica na Av. Brigadeiro Faria Lima. No sentido da largada, a primeira conversão é a Av. Cidade Jardim. A próxima é a Av. Presidente Juscelino Kubitschek. As duas ligam os eixos Faria Lima e Santo Amaro a Pinheiros. A Av. Brasil une os dois eixos do lado da Rebouças. O traçado é compacto e fictício. Os nomes servem para orientar a exploração dentro do jogo.
 
 [Ver mapa](v19-2.png) · [Testes da versão 19](atualizacao19.md)
+
+## Revisão de circulação e acabamento de 23/12/2026
+
+Em São Paulo, uma guia comum restringe o deslocamento ao trecho livre da via. A perda de velocidade depende do ângulo de contato. A correção de direção tem limite de 1,65 rad/s. A moto não sobe na calçada. Permanecem os impactos acima de 6 m/s nas barreiras da expressa, no nível inferior da Nove de Julho e nos trechos elevados das pontes de Pinheiros e Tietê. A colisão com veículos segue pelo sistema de impacto. Na Vila Aurora, o desembarque considera também o passeio ao lado. A regra de colisão da Costa Sul foi preservada.
+
+Na malha da Paulista, os nove finais sinalizados com retorno receberam barreiras laranja e marcações nos mapas. Ao sair da Alameda Santos em direção à Brig. Luís Antônio, por exemplo, vire na transversal. A frenagem de aproximação já existia. O tráfego em linha reta aguarda antes do último cruzamento fechado e só reinicia longe da moto, com espaço na faixa. Isso pode gerar filas junto às extremidades. A defesa contra atravessar os quarteirões continua usando noveNext. Há tapumes, jardineiras e sinalização de obra e retorno. Nas marginais e saídas de pontes, as barras laranja no mapa correspondem aos bloqueios do cenário. Algumas bordas secundárias ainda são simples.
+
+O eixo s cresce no sentido da largada. O GPS agora traça a faixa de cada sentido da Faria Lima a 4,25 m do eixo e conserva o cálculo de distâncias pelo centro da via. O canteiro tem aberturas nos cruzamentos. Para inverter o sentido, use a abertura seguinte. O GPS é por rua e não calcula retornos por faixa. A ponte e seu destino passaram a s=280 e o ponto da JK a s=500. A volta passou de aproximadamente 1,1 para 1,53 km. Semáforos, placas, rotas de trânsito e destinos acompanham o novo desenho.
+
+### Referências consultadas em 23/12/2026
+
+| Via | Consulta visual ou documental | Antes e decisão para o jogo |
+|---|---|---|
+| Faria Lima | [Panorama](https://street-view.io/s/-23.586700,-46.682900) e [Prefeitura, ciclovia](https://prefeitura.sp.gov.br/web/pinheiros/w/noticias/32278) | Mantidos canteiro, ciclovia e duas faixas por sentido. Acrescentados recuos de vitrines, rampas, piso tátil e sombras de copa. |
+| Rebouças e Eusébio Matoso | [Mapa da região](https://www.openstreetmap.org/#map=14/-23.5825/-46.6745) | Permanecem representadas por um único corredor em s=0. Referência para ordenar as transversais seguintes. |
+| Cidade Jardim e ponte | [Mapa da ponte](https://www.openstreetmap.org/#map=15/-23.5850/-46.6944) e [entorno da Artur Ramos](https://street-view.io/s/-23.582400,-46.686600) | De s=500 para 280, antes da JK. Mantida a ligação direta sobre o rio. Árvores e recuos inspirados nas ruas próximas. |
+| JK | [Região da Faria Lima](https://street-view.io/s/-23.591350,-46.681760) e [CET Pinheiros](https://cetsp.com.br/media/863639/18Pinheiros.pdf#page=76) | De s=280 para 500. Liga Santo Amaro à marginal sem travessia direta no jogo. Suprimidos túneis e alças locais. |
+| Santo Amaro | [Prefeitura, corredores](https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/arquivos/secretarias/desenvolvimentourbano/plano_diretor_estrategico/proposta_revisao/pre/subprefeituras/pinheiros/quadros/pi_quadro03.pdf#page=2) | Paralela em x=850. Cruzamentos simplificados em nível. O panorama residencial consultado a leste não comprovou as conversões reais da JK. |
+| Brasil | [Panorama](https://street-view.io/s/-23.574650,-46.665800) e [mapa](https://www.openstreetmap.org/#map=14/-23.5825/-46.6745) | Arborização como referência. Atalho fictício em s=110 para fechar a volta. A orientação real em diagonal e a continuidade para o parque não cabem na grade atual. |
+| Paulista | [Panorama perto do MASP](https://street-view.io/s/-23.562256,-46.655145) | Referência de pavimentação e balizadores. Mantidos eixos da grade. Tratamento dos retornos e dos acessos bloqueados. |
+| Pinheiros | [Mapa da marginal](https://www.openstreetmap.org/#map=15/-23.5850/-46.6944) | Duas margens, três pontes e acessos bidirecionais simplificados. Corrigida a travessia de Cidade Jardim. |
+
+Para Nove de Julho, 23 de Maio, Ibirapuera e Tietê, ver as seções anteriores desta página. Traçados mantidos, sem nova confirmação de campo. Fontes para orientação visual. [© colaboradores do OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright). Nenhuma imagem, panorama, dado vetorial ou textura dessas fontes foi incorporada. As distâncias e conversões do jogo são fictícias.

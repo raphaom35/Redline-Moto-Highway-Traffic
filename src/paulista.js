@@ -58,6 +58,9 @@ function spReset(){
   else if(i>=northAt)northSpawn(c,i-northAt)
   else if(i>=westAt)riverSpawn(c,i-westAt)
   else parkSpawn(c,i)
+  if(!c.city&&!c.river&&!c.park&&!c.loop&&c.at*dir<coords[dir>0?0:3]*dir&&closedGridEnd(c,-dir)){
+   c.at=coords[dir>0?0:3]+dir*29
+  }
   spRelative(c)
  })
  districtFleet(true);freightInit()
@@ -92,9 +95,18 @@ function spTraffic(dt){
  }
 }
 const lateralStops=[0,188,314,440,708]
+function closedGridEnd(c,side){
+ return c.across?(side>0?c.indexSP===1||c.indexSP===2:c.indexSP===3):c.indexSP!==1
+}
 function straightSP(c,dt){
   const coords=c.across?paulista.x:c.indexSP===0||c.indexSP===3?lateralStops:paulista.s
   let gap=Infinity,leader=0
+  const closed=closedGridEnd(c,c.dir)
+  const end=c.dir>0?coords.at(-1):coords[0]
+  const start=c.dir>0?coords[0]:coords.at(-1)
+  // Stop upstream of the last crossing. Reuse the car only when both
+  // ends are distant and its lane has room beyond the entry junction.
+  gap=(end-c.at)*c.dir+(closed?-16:55)-c.l*.5
   if(spPhase(c.across)!==2)for(const at of coords){
    const d=(at-c.at)*c.dir-16-c.l*.5
    if(d>=-.25&&d<gap&&(d>c.speed*c.speed/15-.3||spPhase(c.across)===0))gap=d
@@ -113,7 +125,52 @@ function straightSP(c,dt){
   c.speed+=clamp(target-c.speed,-6*dt,1.9*dt)
   if(gap<1.2&&leader===0&&gap>=-.25)c.speed=0
   c.rotation+=dt*c.speed/.32;c.at+=c.speed*dt*c.dir
-  if(c.at>coords.at(-1)+55||c.at<coords[0]-55)c.at=c.dir>0?coords[0]-54:coords.at(-1)+54
+  const remaining=(end-c.at)*c.dir
+  if(remaining<(closed?18:-53)+c.l*.5){
+   const spawn=start+c.dir*29
+   const near=(c.across?b.sp.x:b.sp.s)-spawn
+   const clear=dx*dx+lat*lat>460**2&&near*near+lat*lat>460**2
+   if(clear&&!cars.some(o=>o!==c&&o.across===c.across&&Math.abs(o.track-c.track)<3&&Math.abs(o.at-spawn)<22)){
+    c.at=spawn;c.speed=7
+   }
+  }
+}
+// End caps on the Paulista grid. Keep through roads to the other districts open.
+// Bars stand outside the last legal metre of each bank. East-west exits remain clear.
+const perimeterStops=[[1450,511,0],[1650,511,0],[1650,-511,0],[1461,500,Math.PI/2],
+ [250,-1411,0],[850,-1411,0],[1450,-1411,0],[239,-1200,Math.PI/2],[239,-1400,Math.PI/2],
+ [1461,-1400,Math.PI/2],[1461,-1200,Math.PI/2],[1661,280,Math.PI/2],[1661,-500,Math.PI/2],[1661,0,Math.PI/2]]
+function drawDistrictEnds(g,X,Y){
+ g.fillStyle='#ff9652'
+ for(const [x,s,a] of perimeterStops)g.fillRect(X(x)-(a?1:4),Y(s)-(a?4:1),a?2:8,a?8:2)
+ for(const x of paulista.x)if(x!==0)for(const s of [-11,719])g.fillRect(X(x)-4,Y(s)-1,8,2)
+ for(const s of [188,440])g.fillRect(X(381)-1,Y(s)-4,2,8)
+ g.fillRect(X(-191)-1,Y(708)-4,2,8)
+}
+function slideDistrictEdge(q,x,s,dt){
+ // A bridge parapet, tunnel wall or expressway barrier is a real impact.
+ const solid=q.express||q.lower||inPin(q.x,q.s)&&pinHeight(q.x)>0||q.s< -510&&northHeight(q.s)>0
+ if(solid&&b.v>6){crash('Impacto na barreira');return}
+ const dx=Math.sin(q.yaw),ds=Math.cos(q.yaw)
+ const openS=noveNext(q,q.x,s),openX=noveNext(q,x,q.s)
+ // For a head-on contact probe both ways along the curb. Never take a
+ // diagonal shortcut through a corner or move to a different deck by hand.
+ const along=openS>=0&&(openX<0||Math.abs(ds)>=Math.abs(dx))||
+  openX<0&&openS<0&&noveNext(q,q.x,q.s+.2)>=0
+ const origin=along?ds:dx
+ let sign=origin<0?-1:1
+ if(Math.abs(origin)<.05){
+  const probe=k=>noveNext(q,q.x+(along?0:k),q.s+(along?k:0))
+  if(probe(sign)<0&&probe(-sign)>=0)sign=-sign
+ }
+ const target=along?(sign>0?0:Math.PI):sign*Math.PI/2
+ const delta=Math.atan2(Math.sin(target-q.yaw),Math.cos(target-q.yaw))
+ const normal=Math.abs(along?dx:ds)
+ q.yaw+=clamp(delta,-dt*1.65,dt*1.65)
+ b.v*=Math.exp(-dt*(.42+normal*5))
+ if(along&&openS>=0)setDistrictPoint(q,q.x,s,openS)
+ else if(!along&&openX>=0)setDistrictPoint(q,x,q.s,openX)
+ if(normal>.72&&b.t>(q.edgeHint||0)){flash('Reduza • siga pela via lateral');q.edgeHint=b.t+2}
 }
 function spDrive(dt,lateral,level,turn){
  const q=b.sp
@@ -139,33 +196,7 @@ function spDrive(dt,lateral,level,turn){
  b.side=0;b.x=0
  const layer=noveNext(q,x,s)
  if(layer<0){
-  if(jardimMedian(x,s)&&inJardins(q.x,q.s)&&Math.abs(Math.sin(q.yaw))<.36){
-   q.yaw-=Math.sin(q.yaw)*Math.sign(Math.cos(q.yaw))*Math.min(1,dt*12);b.v*=Math.exp(-dt*2);q.s=s;return
-  }
-  if(!inJardins(q.x,q.s)&&!oesteStreet(q.x,q.s)&&(x< -190||x>1660||x>1230&&s>510||s< -1410||s< -510&&(x<240||x>1460)||s< -10&&s>=-510&&x<=380||s>1180||s>718&&s<720&&Math.abs(x)>10&&x<=380||x>380&&x<382&&s<698&&Math.abs(s)>10)){
-   // Auto-return at the perimeter only. Never pass through a city block.
-   q.yaw+=Math.PI
-   b.v=b.frontSpeed=b.rearSpeed=0
-   b.lift=b.liftRate=b.lean=b.rollRate=0
-   b.gesture=0;b.descent=null;b.assisted=false
-   flash('Limite do bairro • retorno')
-   return
-  }
-  if(b.v>6){crash(q.express?'Impacto na barreira':'Impacto na calçada');return}
-  if(inJardins(q.x,q.s)){
-   // Project slow curb contacts onto the open axis instead of flipping the camera.
-   const along=noveNext(q,q.x,s)>=0
-   const target=along?(Math.cos(q.yaw)>=0?0:Math.PI):Math.sign(Math.sin(q.yaw)||1)*Math.PI/2
-   const angle=target-q.yaw
-   q.yaw+=clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-dt*2,dt*2)
-   b.v*=Math.exp(-dt*5)
-   if(along)q.s=s
-   else if(noveNext(q,x,q.s)>=0)q.x=x
-   return
-  }
-  b.v=b.frontSpeed=b.rearSpeed=0
-  if(b.t>q.last){flash('Retorno assistido');q.last=b.t+1}
-  q.yaw+=Math.PI
+  slideDistrictEdge(q,x,s,dt)
   return
  }
  setDistrictPoint(q,x,s,layer)
@@ -187,20 +218,23 @@ function districtBatches(group){
  const matrix=new T.Matrix4(),color=new T.Color()
  let total=0,kept=0,tiles=0
  for(const mesh of [...group.children]){
-  if(!mesh.isInstancedMesh||mesh.count<600||paulista.signals.includes(mesh.geometry))continue
+  if(!mesh.isInstancedMesh||mesh.count<260||paulista.signals.includes(mesh.geometry))continue
   const cells=new Map()
   total+=mesh.count
   for(let i=0;i<mesh.count;i++){
    mesh.getMatrixAt(i,matrix)
    const x=Math.floor(matrix.elements[12]/176),z=Math.floor(matrix.elements[14]/176)
-   const key=x+','+z
+   // Keep centimetre-scale facade and kerb trims out of long-distance passes.
+   const m=matrix.elements
+   const trim=mesh.geometry===cube&&Math.max(Math.abs(m[0]),Math.abs(m[5]),Math.abs(m[10]))<2.6
+   const key=x+','+z+(trim?' trim':'')
    if(!cells.has(key))cells.set(key,[])
    cells.get(key).push(i)
   }
   for(const [key,indices] of cells){
    const tile=new T.InstancedMesh(mesh.geometry,mesh.material,indices.length)
    tile.name='SP '+key
-   tile.castShadow=mesh.castShadow;tile.receiveShadow=mesh.receiveShadow
+   tile.castShadow=mesh.castShadow&&!key.endsWith(" trim");tile.receiveShadow=mesh.receiveShadow
    tile.customDepthMaterial=mesh.customDepthMaterial
    indices.forEach((i,j)=>{
     mesh.getMatrixAt(i,matrix);tile.setMatrixAt(j,matrix)
@@ -208,6 +242,7 @@ function districtBatches(group){
    })
    tile.computeBoundingSphere()
    group.add(tile)
+   if(key.endsWith(" trim"))(paulista.trimTiles??=[]).push(tile)
    tiles++;kept+=tile.count
   }
   group.remove(mesh)
@@ -227,6 +262,16 @@ function spBuild(){
   pinBuild(draw,boards)
   auroraBuild(draw,boards)
   jardimBuild(draw,boards)
+  for(const [x,s,angle] of perimeterStops){
+   const u=Math.cos(angle),v=Math.sin(angle)
+   for(let j=-4;j<=4;j++){
+    const X=x+2.18*j*u,Z=-s+2.18*j*v
+    draw(0x9a9996,X,.32,Z,2.16,.64,.56,cube,0,-angle)
+    draw(0xf3802b,X,.79,Z,2.12,.37,.335,cube,0,-angle)
+    draw(white,X,.79,Z,.82,.38,.354,cube,0,-angle)
+    draw(0xffa930,X,1.066,Z,.141,.145,.131,cube,0,0,0,true)
+   }
+  }
   // Draw crossing markings, stop bars and illuminated traffic signals.
   for(const [axis,roads,spans] of [[0,p.x,p.s],[1,p.s,p.x]]){
    for(const [id,fixed] of roads.entries()){
@@ -242,7 +287,35 @@ function spBuild(){
      if(side<0&&!axis&&id===1){boards.push(['VILA AURORA','↑ MARGINAL TIETÊ',-4.6,-end,Math.PI]);continue}
      if(side>0&&axis&&id===0){boards.push(['REBOUÇAS','↑ PINHEIROS',end,-fixed+4.6,-Math.PI/2]);continue}
      const exit=side>0&&(axis?id===3:id===1)
-     boards.push([exit?(axis?'IBIRAPUERA':'23 DE MAIO'):'↶  RETORNO',exit?'↑ SIGA EM FRENTE':'LIMITE DO BAIRRO',axis?end:fixed+side*4.6,axis?-fixed+side*4.6:-end,axis?-side*Math.PI/2:side>0?0:Math.PI])
+     if(!exit){
+      // Closed streets continue visually into a landscaped maintenance strip.
+      box(0x686862,0,-.15,end+side*20,20.8,.26,41)
+      for(const k of [-1,1]){
+       box(0xdfcfb7,k*9.76,.014,end+side*19,.16,.016,37)
+       for(let i=0;i<5;i++){
+        const d=end+side*(4+7*i)
+        box(0x636863,k*8,.52,d,2.4,1,5.77)
+        box(0x4f6c3b,k*8,1.3,d,2.23,.89,5.6)
+        const tx=k*7.9
+        bankTree(draw,axis?d:fixed+tx,axis?fixed-tx:d)
+       }
+       for(let i=0;i<3;i++){
+        box(0x354447,k*(2.8+i*.29),1.56,end,.09,1.6,.08)
+        box(0xffcc47,k*(2.8+i*.29),1.65,end,.127,.35,.12,cube,true)
+       }
+      }
+      box(0x424e4f,0,1.8,end+side*24,14,3.6,.15)
+      for(let j=-9;j<=9;j++)box(0x82918d,j*.73,1.86,end+side*23.86,.056,3.69,.23)
+      // Concrete feet, striped rails and amber reflectors behind the stop line.
+      for(let j=-2;j<=2;j++){
+       const offset=j*3.85
+       box(0x878781,offset,.22,end,3.76,.44,.7)
+       box(0xe56c24,offset,.72,end,3.76,.56,.34)
+       for(let n=-2;n<=2;n++)box(white,offset+n*.74,.72,end,.32,.57,.36)
+       box(0xffba39,offset,1.08,end,.18,.16,.18,cube,true)
+      }
+     }
+     boards.push([exit?(axis?'IBIRAPUERA':'23 DE MAIO'):'↶  RETORNO',exit?'↑ SIGA EM FRENTE':'OBRAS • DESVIO',axis?end:fixed+side*4.6,axis?-fixed+side*4.6:-end,axis?-side*Math.PI/2:side>0?0:Math.PI])
     }
     for(const [j,k] of spans.entries()){
      if(j<3){
@@ -363,6 +436,11 @@ function spRender(){
   return
  }
  const a=Math.cos(q.yaw),f=Math.sin(q.yaw)
+ const reach=[38,58,87,135][idx('quality')]
+ for(const tile of p.trimTiles||[]){
+  const {center,radius}=tile.boundingSphere
+  tile.visible=(center.x-q.x)**2+(center.z+q.s)**2<(radius+reach+(tile.visible?14:0))**2
+ }
  promenade(p,q)
  showCrossing(p,q)
  avenidaPeople(p,q);jkShow(p,q)
@@ -429,7 +507,7 @@ function spHUD(){
    const light=jkLight(q.jk.stage,across)
    const badge=document.createElement('strong')
    badge.style.cssText='font:700 13px system-ui;color:'+['#ff796f','#ffc04f','#69ffa9'][light]
-   badge.textContent=(at===280?'● JK · ':'● Cidade Jardim · ')+(q.jk.stage===6?'Pedestres · '+Math.ceil(13-q.jk.time)+' s':['Pare','Atenção','Livre'][light])
+   badge.textContent=(at===jardins.jk?'● JK · ':'● Cidade Jardim · ')+(q.jk.stage===6?'Pedestres · '+Math.ceil(13-q.jk.time)+' s':['Pare','Atenção','Livre'][light])
    $('info').append(document.createElement('br'),badge)
   }
  }
@@ -447,6 +525,7 @@ function spHUD(){
   for(const s of p.s){g.moveTo(px(-180),py(s));g.lineTo(px(370),py(s))}
   g.stroke()
  }
+ drawDistrictEnds(g,px,py)
  g.strokeStyle=q.lower?'#31f7ca':'#f6aa52';g.lineWidth=3
  for(const [x,y] of [[-180,-40],[-40,144],[144,370]]){
   g.setLineDash(x===-40?[3,3]:[])

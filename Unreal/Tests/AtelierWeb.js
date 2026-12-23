@@ -30,6 +30,15 @@
    check(tris(who.nearGT)>tris(who.farGT),'simplification')
    result.push(tris(who.nearGT),tris(who.farGT))
   }
+  if(!window.localElva){
+   const triangles=model=>{
+    let total=0
+    model.traverse(m=>{if(m.isMesh)total+=(m.geometry.index?.count||m.geometry.attributes.position.count)*(m.isInstancedMesh?m.count:1)/3})
+    return total
+   }
+   check(triangles(who.nearGT)>triangles(who.farGT),'Brisa LOD')
+   result.push(triangles(who.nearGT),triangles(who.farGT))
+  }
   const visible=paulista.locals.filter(c=>c?.visible)
   check(visible.length>=4,'sidewalk')
   for(const person of visible)check(Math.abs(person.position.x-1220)>11,'road')

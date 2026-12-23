@@ -135,7 +135,7 @@ function soundStep(){
  set(streetLevel.gain,b.sp?.35+Math.min(1.5,near):0)
 }
 
-const lapGates=[['JK',1120,280],['Santo Amaro',850,198],['Brasil',1050,110],['Faria Lima',1224.25,148]]
+const lapGates=[['JK',1120,jardins.jk],['Santo Amaro',850,198],['Brasil',1050,jardins.brasil],['Faria Lima',1224.25,148]]
 function lapTarget(q){
  const [label,x,s]=lapGates[q.lap.index]
  q.goal={...nearestLink({x,s}),label};q.route=null

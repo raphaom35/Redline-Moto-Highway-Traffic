@@ -26,17 +26,17 @@
   Object.assign(b.sp,{x:330,s:-4,yaw:Math.PI/2})
   until(()=>b.sp.x>=1637)
   until(()=>sign*(b.sp.yaw-Math.PI/2)<=-1.415,-sign)
-  until(()=>sign*b.sp.s>=487)
+  until(()=>sign*b.sp.s>=Math.abs(pin.crossings[sign+1])-13)
   until(()=>sign*(b.sp.yaw-Math.PI/2)<=-Math.PI+.156,-sign)
   until(()=>b.sp.x<=1463)
   until(()=>sign*(b.sp.yaw-Math.PI/2)<=-Math.PI*1.5+.156,-sign)
   until(()=>sign*b.sp.s<=13)
   until(()=>sign*(b.sp.yaw-Math.PI/2)>=-Math.PI-.156,sign)
   until(()=>b.sp.x<=355)
-  check(high>4.19&&b.d>3430&&b.sp.h===0&&b.sp.visited.has(pin.names[sign+1]),'return')
+  check(high>4.19&&b.d>2430+2*Math.abs(pin.crossings[sign+1])&&b.sp.h===0&&b.sp.visited.has(pin.names[sign+1]),'return')
   results.push([sign,b.d,high])
  }
- check(!pinAllowed(1550,20)&&!pinAllowed(1600,400)&&!pinAllowed(1440,511),'water')
+ check(!pinAllowed(1550,20)&&pinAllowed(1550,jardins.cidade)&&!pinAllowed(1550,jardins.jk)&&!pinAllowed(1600,400)&&!pinAllowed(1440,511),'water')
  for(let x=380.1;x<=1650;x+=.25)check(pinAllowed(x,0),'gap')
  $('spStart').selectedIndex=6;$('density').value=100;reset()
  const river=cars.filter(c=>c.river&&!c.river.north)
@@ -80,4 +80,3 @@
  return results
 }
 addEventListener('load',()=>{try{document.title='PASS '+JSON.stringify(testRiver())}catch(e){document.title='FAIL '+e.message}})
-

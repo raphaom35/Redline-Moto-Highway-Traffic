@@ -2,11 +2,13 @@
 
 Extraia o ZIP inteiro e abra index.html no Chrome ou Edge com WebGL habilitado. Mantenha src e vendor junto ao HTML. O jogo roda offline. Clique em Pilotar ou pressione Enter.
 
+[Comparações gráficas, testes e desempenho](docs/graficos22.md) · [Traçado e fontes](docs/sao-paulo.md)
+
 ## Volta dos Jardins
 
 [Iniciar a volta](index.html#volta) · [Guia](COMO_TESTAR.md) · [Testes e desempenho](docs/atualizacao22.md) · [Próxima etapa](PROXIMO_PEDIDO.md)
 
-Escolha **Volta dos Jardins • 1,1 km** em Início em São Paulo. Passe de moto pelos quatro pontos do GPS no sentido Faria Lima → JK → Santo Amaro → Brasil → Faria Lima. O passeio livre continua como padrão. Para ver os novos semáforos de Cidade Jardim, siga pela Faria Lima além da JK.
+Escolha **Volta dos Jardins • 1,5 km** em Início em São Paulo. Passe de moto pelos quatro pontos do GPS no sentido Faria Lima → JK → Santo Amaro → Brasil → Faria Lima. O passeio livre continua como padrão. Para ver os novos semáforos de Cidade Jardim, pare na primeira transversal da Faria Lima, antes da JK.
 
 ![Travessia em Cidade Jardim](docs/v22-pessoas.png)
 
@@ -30,7 +32,7 @@ No menu, escolha a Raio 600, selecione Polar ou Fogo e abra **Inspecionar moto e
 
 [Iniciar nos Jardins](index.html#faria) · [Como testar](COMO_TESTAR.md) · [Direção e mapa da versão 19](docs/atualizacao19.md) · [Próxima etapa](PROXIMO_PEDIDO.md)
 
-A abertura padrão leva à Faria Lima. Siga em frente e vire na JK, a cerca de 130 metros. O analógico controla o guidão progressivamente nas manobras lentas. Ajuste Gráficos e Trânsito no menu. Uma densidade salva de 0% mantém as pistas vazias.
+A abertura padrão leva à Faria Lima. Passe pela Cidade Jardim aos 130 m e vire na JK aos 350 m. O analógico controla o guidão progressivamente nas manobras lentas. Ajuste Gráficos e Trânsito no menu. Uma densidade salva de 0% mantém as pistas vazias.
 
 ![Faria Lima de dia](docs/v20-dia.png)
 

@@ -22,7 +22,13 @@ function raceTrim(frame,style){
      }
     }
     if(panel===canister||panel===belly)carbonFill()
-    if(panel===canister)return
+    if(panel===canister){
+     for(const y of [138,887]){
+      g.fillStyle='#737b87';g.fillRect(0,y-12,1024,27)
+      g.fillStyle='#ccc7bd';g.fillRect(0,y,1024,5)
+     }
+     return
+    }
     for(const flip of [0,1]){
      g.save()
      if(flip){g.translate(1024,0);g.scale(-1,1)}
@@ -36,6 +42,10 @@ function raceTrim(frame,style){
       decal('#ed271d','M191 0H231L316 368L290 314Z')
       decal(warm?'#11243a':'#102854','M488 0H512V1024H430L472 612Z')
       decal(warm?'#eb2e13':'#1463bb','M460 0H475L449 603L405 958Z')
+      if(panel===tank){
+       decal('#101e32','M132 564L236 652 285 911 199 879Z')
+       for(let j=0;j<6;j++)decal('#414754','M'+(164+j*11)+' '+(629+j*37)+'l65 49 2 10 -65 -49Z')
+      }
       if(panel===cowl||panel===tail){
        for(let i=0;i<3;i++){
         g.fillStyle=['#ec2716','#182e52','#1279be'][i]
@@ -73,7 +83,11 @@ function openStudio(car=false){
   })
   const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}))
   shadow.rotation.x=-Math.PI/2;room.add(shadow)
-  studio={room,lens,shadow}
+  const contact=[]
+  for(let i=0;i<4;i++){
+   const pad=shadow.clone();room.add(pad);contact.push(pad)
+  }
+  studio={room,lens,shadow,contact}
  }
  const a=studio
  if(a.model){
@@ -83,6 +97,12 @@ function openStudio(car=false){
  a.car=car;a.zoom=1;a.angle=car?2.43:1.32;a.height=car?.265:.18
  a.model=car?speedster():motorcycle($('paint').value,save.model,checked('wing'),false)
  a.room.add(a.model)
+ a.contact.forEach((pad,i)=>{
+  const rear=i%2===1
+  pad.visible=car||i<2
+  pad.position.set(car?(i<2?-.815:.815):0,.001,car?(window.localElva?(rear?1.466:-1.093):(rear?1.29:-1.29)):(rear?.73:save.model===4?-.96:-.73))
+  pad.scale.set(car?.56:.32,car?.92:.61,1)
+ })
  a.shadow.scale.set(car?3.4:1.25,car?6.1:2.91,1)
  $('studioName').textContent=car?a.model.name:models[save.model]
  $('cover').hidden=true;$('studioBar').hidden=false;state='studio'

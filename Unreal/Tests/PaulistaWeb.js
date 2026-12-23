@@ -26,7 +26,24 @@ for(const x of [-1,1]){
  const bytes=new Uint8Array(64);bytes.set([0,128,128,128,128,0,0,0,8]);onInput({reportId:49,data:new DataView(bytes.buffer)})
  reset();b.sp.x=96;b.sp.s=717.9;b.v=b.frontSpeed=b.rearSpeed=3
  for(let i=0;i<8;i++)step(1/120)
- check(Math.cos(b.sp.yaw)<-.99&&state==='play','boundary')
+ check(Math.cos(b.sp.yaw)>.98&&state==='play'&&b.sp.s<=718,'boundary')
+ for(const speed of [3,26])for(const angle of [.28,Math.PI/2]){
+  for(const [x,s] of [[1229.999,175],[105.999,100],[9.999,-150],[1659.999,260],[1459.999,-840]]){
+   reset();Object.assign(b.sp,{x,s,yaw:angle});b.v=speed
+   for(let i=0;i<150;i++){
+    const q=b.sp,prev=q.yaw
+    spDrive(1/120,0,2,0)
+    check(state==='play'&&Math.abs(prev-q.yaw)<.016&&noveNext(q,q.x,q.s)>=0,'slide '+x)
+   }
+   check(b.sp.s>s&&b.v>0&&b.v<speed,'recovery '+x)
+  }
+ }
+ for(const [x,s,express,lower,yaw=0] of [[1550,9.999,false,false],[859.999,-1290,false,false,Math.PI/2],[660,maioS(660)+12.099,true,false],[50,323.649,false,true]]){
+  reset();Object.assign(b.sp,{x,s,yaw,express,lower});b.v=18
+  spDrive(1/120,0,2,0)
+  check(state==='fall','barrier '+x)
+  state='play'
+ }
  $('density').value=100;reset()
  let stops=0,overlaps=0,first='',red=0
  check(cars.length===77&&cars.filter(c=>c.river&&!c.river.north).length===12,'density')
@@ -34,6 +51,14 @@ for(const x of [-1,1]){
   const previous=cars.map(c=>c.at)
   step(1/120)
   for(const [i,c] of cars.entries()){
+   if(!c.city&&!c.freight&&!c.aurora&&!c.park&&!c.loop&&!c.river){
+    const coords=c.across?paulista.x:paulista.s
+    for(const side of [-1,1])if(closedGridEnd(c,side)){
+     const edge=side>0?coords[3]:coords[0]
+     check((c.at-edge)*side+c.l/2<11,'blocked end '+i+' '+c.at)
+    }
+    if(Math.abs(previous[i]-c.at)>100)check(Math.hypot(c.x,c.z)>460,'visible spawn')
+   }
    // Plaza cars never cross the Paulista signal grid.
    if(c.freight&&(c.freight.path!==freightRoutes[0]||c.freight.leg!==0)||c.aurora||c.river||c.park||spPhase(c.across)!==0||Math.abs(previous[i]-c.at)>2)continue
    const crossings=c.across?(c.loop?.leg===0?[-180,370]:paulista.x):Math.abs(c.track-48)>180?[0,188,314,440,708]:paulista.s

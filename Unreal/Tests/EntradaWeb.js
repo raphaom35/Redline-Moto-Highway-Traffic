@@ -2,10 +2,11 @@
 // No writes to position, heading, velocity, score, or job state during a ride.
 function curvas(){
  const results=[]
- for(const km of [15,30,50])for(const side of [-1,1])for(const rain of [0,1]){
+ for(const at of [jardins.cidade,jardins.jk])for(const km of [15,30,50])for(const side of [-1,1])for(const rain of [0,1]){
   $('density').value=0;start();pad=directPad;wet=rain
   const q=b.sp
-  const nodes=[[1224.25,280],[1224.25+side*152,280]]
+  q.s+=at-jardins.cidade
+  const nodes=[[1224.25,at],[1224.25+side*152,at]]
   const packet=new Uint8Array(64)
   let last=[q.x,q.s],peak=0,entry=0,corner=0
   for(const [i,point] of nodes.entries()){
@@ -36,7 +37,7 @@ function curvas(){
    if(!done)throw Error('route '+JSON.stringify([i,rain,state,q.x,q.s,q.yaw,b.v,b.t]))
    last=point
   }
-  if(peak>.018||Math.abs(q.s-280)>3)throw Error('curve '+peak+' '+q.s)
+  if(peak>.018||Math.abs(q.s-at)>3)throw Error('curve '+peak+' '+q.s)
   if(Math.abs(entry-km)>2)throw Error('approach '+entry)
   results.push([side,rain,Math.round(entry),Math.round(corner)])
  }

@@ -15,3 +15,7 @@ Geometria, mobiliário, sinalização, trajetos e fachadas originais gerados em 
 As vistas do [Internacional Plaza](https://street-view.io/s/-23.591350,-46.681760) e do [trecho próximo ao Pátio Victor Malzoni](https://street-view.io/s/-23.586700,-46.682900) foram consultadas para orientar os detalhes urbanos. Os panoramas não fazem parte do jogo.
 
 O Brisa GT, os acabamentos Polar e Fogo e o mobiliário foram modelados ou desenhados em código para o projeto. As imagens de motos enviadas pelo usuário serviram como referência de acabamento. A cópia privada usa uma malha simplificada do McLaren Elva.glb fornecido pelo usuário. O arquivo indica captura do visualizador Sketchfab e não traz comprovação de licença de redistribuição. O ZIP exclui o GLB e a malha derivada. Não distribua a pasta local com o modelo sem verificar os direitos.
+
+## Revisão gráfica de dezembro de 2026
+
+Novas peças, fachadas, materiais e vegetação procedurais criados no projeto. A consulta visual ao [OpenStreetMap, © colaboradores, ODbL](https://www.openstreetmap.org/copyright), a panoramas de rua e a documentos municipais orientou o desenho compacto dos Jardins. O pacote não contém mapas, panoramas, texturas extraídas das referências nem o modelo privado.

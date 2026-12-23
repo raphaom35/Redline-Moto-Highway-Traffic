@@ -36,10 +36,10 @@ function speedster(simple=false){
   }
   return coupeCache[2].clone()
  }
- const key=Number(!!window.localElva)
+ const key=window.localElva?1:simple?3:0
  if(coupeCache[key])return coupeCache[key].clone()
  const group=new T.Group()
- if(key){
+ if(key===1){
   const raw=Uint8Array.from(atob(window.localElva),c=>c.charCodeAt(0)),v=new DataView(raw.buffer)
   const buckets=new Map(),colors=[0x14181d,0xabb5be,0xff1308,0x95170a,0x0d95ab,0x232630,0x23252c,0x0c9eaa,0x939ea4,0x141821,0x34353b,0xb36134,0x181a1e,0x879bab,0xe6faff,0xf2fffb,0x93abba,0x767b80,0x1c1b20,0x16181c,0x17181c]
   let pos=0
@@ -74,9 +74,50 @@ function speedster(simple=false){
   group.name='Elva local'
  }else{
   const paint=0x0099a2
+  // A curved, raked screen, with a rubber seal along the top edge.
+  const glass=[],faces=[],lip=[]
+  for(let i=0;i<=20;i++){
+   const u=i/10-1,z=-.67+.25*u*u
+   glass.push(.811*u,.686,z,.765*u,1.034-.1*u*u,z+.29)
+   lip.push([.765*u,1.034-.1*u*u,z+.29])
+   const j=i*2
+   if(i)faces.push(j-2,j-1,j,j,j-1,j+1)
+  }
+  const screen=new T.BufferGeometry()
+  screen.setAttribute('position',new T.Float32BufferAttribute(glass,3))
+  screen.setIndex(faces);screen.computeVertexNormals()
+  group.add(new T.Mesh(screen,new T.MeshStandardMaterial({color:0x749eaf,transparent:true,opacity:.46,depthWrite:false,roughness:.13,metalness:.32,side:T.DoubleSide})))
+  const trim=!simple&&tubePath(lip,.012,24)
+  const tyre=!simple&&new T.LatheGeometry([[.201,-.12],[.285,-.122],[.315,-.107],[.324,-.085],[.324,.085],[.315,.107],[.285,.122],[.201,.12]].map(v=>new T.Vector2(...v)),36)
+  const hub=!simple&&new T.CylinderGeometry(.204,.204,.247,36)
+  const ring=!simple&&new T.TorusGeometry(.196,.009,6,36).rotateY(Math.PI/2)
+  const ducts=[-1,1].map(k=>tubePath([[k*.328,.68,-1.418],[k*.403,.722,-1.244],[k*.47,.714,-.856],[k*.57,.706,-.699]],.014))
+  const brow=[-1,1].map(k=>tubePath([[k*.31,.46,-2.08],[k*.593,.51,-2.035],[k*.803,.54,-1.947],[k*.844,.612,-1.67]],.018))
   const nose=sportPanel([[-2.17,.18,.32,.39,.73],[-1.91,.14,.42,.615,.918],[-1.26,.22,.558,.73,.94],[-.69,.18,.52,.72,.91],[-.48,.18,.42,.57,.83],[.62,.15,.416,.57,.84],[1.18,.2,.597,.795,.95],[1.94,.22,.546,.742,.918],[2.15,.27,.543,.671,.812]])
   group.add(build(p=>{
    p(paint,0,0,0,1,1,1,nose)
+   if(!simple)p(black,0,0,0,1,1,1,trim)
+   for(const k of [-1,1]){
+    p(black,k*.788,.81,-.275,.035,.384,.036,cube,.86,0,k*.12)
+    p(black,k*.785,.231,0,.265,.076,1.82)
+    p(paint,k*.808,.285,0,.22,.056,1.81)
+    if(!simple){
+     p(0x122935,0,0,0,1,1,1,ducts[k>0?1:0])
+     p(0xe5f5ff,0,0,0,1,1,1,brow[k>0?1:0],0,0,0,true)
+     p(0x121e25,k*.699,.272,-2.003,.408,.15,.251,ball,0,k*.31)
+     for(let i=0;i<3;i++)p(0x445564,k*.691,.227+i*.047,-2.111,.292,.013,.038,cube,0,k*.31)
+     p(0x15212c,k*.594,.345,-2.107,.546,.018,.126,cube,0,k*.31)
+     p(0x07141a,k*.917,.491,.64,.062,.262,.348,ball,-.4)
+     for(let i=0;i<3;i++)p(0x556368,k*.946,.409+i*.06,.622+i*.018,.015,.016,.224,cube,-.26)
+     p(0x1c2534,k*.948,.726,-.524,.219,.082,.129,ball)
+     p(0x738593,k*.949,.732,-.467,.164,.056,.025,ball)
+     p(0xde4422,k*.956,.357,-1.157,.019,.151,.065,cube,.18)
+     p(black,k*.918,.641,.249,.028,.039,.17,ball)
+     p(alloy,k*.932,.646,.249,.018,.017,.13,ball)
+     p(black,k*.877,.739,-.52,.139,.034,.043)
+     p(steel,k*.916,.75,-.451,.112,.049,.021,ball)
+    }
+   }
    p(black,0,.156,-1.958,1.7,.054,.55)
    p(black,0,.586,.047,1.365,.062,1.205)
    p(0x202736,0,.713,-.486,1.423,.227,.247,ball)
@@ -98,8 +139,8 @@ function speedster(simple=false){
     p(0x5c3021,k*.425,.762,.36,.47,.68,.203,ball,.23)
     p(black,k*.425,1.019,.46,.273,.242,.166,ball)
     p(0xff2410,k*.496,.622,2.143,.628,.038,.049,cube,0,0,0,true)
-    p(black,k*.625,.487,-1.984,.514,.146,.191,ball,0,k*.22,k*.14)
-    p(white,k*.625,.518,-2.034,.442,.046,.081,cube,0,k*.2,k*.14,true)
+    p(black,k*.625,.487,-1.931,.514,.146,.245,ball,0,k*.22,k*.14)
+    p(white,k*.625,.511,-2.019,.373,.028,.048,cube,0,k*.2,k*.14,true)
     p(black,k*.916,.745,-.551,.17,.081,.232,ball)
 
    }
@@ -107,13 +148,38 @@ function speedster(simple=false){
   for(const z of [-1.29,1.29]){
    const axle=build(p=>{
     for(const k of [-1,1]){
-     wheel(p,k*.83,0,0,.244,.648)
-     for(let i=0;i<8;i++)p(alloy,k*.958,.098*Math.sin(i*.7854),.098*Math.cos(i*.7854),.022,.026,.181,cube,-i*.7854)
+     if(simple){
+      p(0x16171b,k*.83,0,0,.648,.244,.648,tube,0,0,Math.PI/2)
+      p(0x414955,k*.83,0,0,.402,.248,.402,tube,0,0,Math.PI/2)
+     }else{
+      p(0x16171b,k*.83,0,0,1,1,1,tyre,0,0,Math.PI/2)
+      p(0x292e35,k*.83,0,0,1,1,1,hub,0,0,Math.PI/2)
+      p(steel,k*.956,0,0,1,1,1,ring)
+     }
+     if(!simple){
+      p(0x8c8d90,k*.948,0,0,.313,.008,.313,tube,0,0,Math.PI/2)
+      for(let j=0;j<16;j++)p(0x34373e,k*.953,.131*Math.cos(j*.392699),.131*Math.sin(j*.392699),.012,.004,.012,tube,0,0,Math.PI/2)
+     }
+     p(black,k*.966,0,0,.078,.024,.078,tube,0,0,Math.PI/2)
+     for(let i=0;i<5;i++){
+      const a=i*Math.PI*.4
+      for(const j of simple?[0]:[-1,1]){
+       const t=a+j*.108
+       p(alloy,k*.956,.11*Math.cos(t),.11*Math.sin(t),.019,.172,.018,cube,t+j*.14)
+      }
+      if(!simple)p(steel,k*.98,.027*Math.cos(a),.027*Math.sin(a),.012,.007,.012,tube,0,0,Math.PI/2)
+     }
     }
    })
+   for(const mesh of axle.children)if(mesh.geometry===tyre)mesh.material=roadRubber
    axle.name='Eixo';axle.position.set(0,.324,z);group.add(axle)
   }
-  const rim=new T.Mesh(new T.TorusGeometry(.149,.017,8,28),lit)
+  if(simple){
+   group.name='Brisa GT'
+   coupeCache[key]=group
+   return group.clone()
+  }
+  const rim=new T.Mesh(new T.TorusGeometry(.149,.017,8,28),new T.MeshStandardMaterial({color:0x20232b,roughness:.64}))
   rim.position.set(-.421,.787,-.295);rim.rotation.x=-.49;group.add(rim)
   group.name='Brisa GT'
  }
@@ -125,7 +191,7 @@ function speedster(simple=false){
   for(const k of [-1,1]){
    p(steel,k*.088,.745,.096,.012,.012,.4)
    for(let i=0;i<3;i++)p(0x22252b,k*.049,.752,.03+i*.049,.056,.014,.034)
-   if(!key){
+   if(key!==1){
     for(const j of [-1,1])p(0x292731,k*.426+j*.129,.795,.239,.049,.39,.029,cube,.21,0,j*-.19)
     p(0x282932,k*.43,.68,.025,.47,.127,.429,ball)
     p(0x292326,k*.43,.95,.353,.286,.074,.135,ball)
@@ -145,7 +211,8 @@ function cityCoupe(c){
  c.coupe.visible=!!active
  for(const m of c.standard)m.visible=!active
  if(active){
-  const simple=!!window.localElva&&Math.hypot(c.x,c.z)>(c.simple?39:48)
+  const detail=window.localElva?48:[22,34,48,60][$('quality').selectedIndex]
+  const simple=c.x*c.x+c.z*c.z>(detail-(c.simple?9:0))**2
   if(c.simple!==simple){
    c.simple=simple
    const model=simple?(c.farGT??=speedster(true)):(c.nearGT??=speedster())

@@ -47,22 +47,23 @@ function shell(sections){
 function sportPanel(stations){
  const rows=[],indices=[],coords=[],n=40
  const curves=[1,2,3,4].map(j=>new T.CatmullRomCurve3(stations.map(v=>new T.Vector3(v[0],v[j],0)),false,'catmullrom',.38))
- const count=(stations.length-1)*6
+ const count=(stations.length-1)*6,stride=n+1
  for(let i=0;i<=count;i++){
   const [a,b,c,d]=curves.map(q=>q.getPoint(i/count))
   const low=a.y,mid=b.y,top=c.y,w=d.y
   const profile=new T.CatmullRomCurve3([[-.68,low],[-.957,mid-.03],[-1,mid],[-.924,mid+(top-mid)*.65],[-.68,top-.013],[0,top],[.68,top-.013],[.924,mid+(top-mid)*.65],[1,mid],[.957,mid-.03],[.68,low],[0,low-.008]].map(([x,y])=>new T.Vector3(x*w,y,a.x)),true,'catmullrom',.37)
-  for(let j=0;j<n;j++){
-   const p=profile.getPoint(j/n),u=i*n+j,v=i*n+(j+1)%n
+  // Duplicate the wrap vertex so the last face reaches U=1.
+  for(let j=0;j<=n;j++){
+   const p=profile.getPoint(j/n),u=i*stride+j,v=u+1
    rows.push(...p.toArray());coords.push(j/n,i/count)
-   if(i)indices.push(u-n,u,v,v,v-n,u-n)
+   if(i&&j<n)indices.push(u-stride,u,v,v,v-stride,u-stride)
   }
  }
  for(const end of [0,count]){
   const base=rows.length/3,z=stations[end?stations.length-1:0][0]
   rows.push(0,stations[end?stations.length-1:0][2],z);coords.push(.5,.5)
   for(let j=0;j<n;j++){
-   const k=3*(end*n+j)
+   const k=3*(end*stride+j)
    rows.push(...rows.slice(k,k+3));coords.push(j/n,end/count)
    const u=base+j+1,v=base+1+(j+1)%n
    indices.push(base,end?v:u,end?u:v)
@@ -72,6 +73,12 @@ function sportPanel(stations){
  geo.setAttribute('position',new T.Float32BufferAttribute(rows,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(coords,2))
  geo.setIndex(indices);geo.computeVertexNormals()
+ const normals=geo.attributes.normal,avg=new T.Vector3(),other=new T.Vector3()
+ for(let i=0;i<=count;i++){
+  const j=i*stride
+  avg.fromBufferAttribute(normals,j).add(other.fromBufferAttribute(normals,j+n)).normalize()
+  for(const k of [j,j+n])normals.setXYZ(k,avg.x,avg.y,avg.z)
+ }
  return geo
 }
 // Artwork generated locally. No network resources or texture files.
@@ -135,16 +142,24 @@ const intakes=[-1,1].map(s=>tubePath([[s*.054,.865,-1.024],[s*.135,.878,-.983],[
 const accents=[-1,1].map(s=>tubePath([[s*.255,.493,-.345],[s*.305,.701,-.486],[s*.319,.81,-.61],[s*.317,.84,-.701]],.009))
 const gripPipes=[-1,1].map(s=>tubePath([[s*.115,.405,-.763],[s*.135,.667,-.68],[s*.132,.967,-.57],[s*.29,1.033,-.51]],.006))
 const treadGroove=tubePath([[.008,.332,-.024],[.037,.331,.006],[.068,.325,.019],[.089,.312,.032]],.0022,6)
+const roadRubber=new T.MeshStandardMaterial({roughness:.87,metalness:0})
+const bead=new T.TorusGeometry(.265,.0024,5,56).rotateY(Math.PI/2)
+const brakeHoses=[-1,1].map(k=>tubePath([[k*.11,.099,.137],[k*.131,.164,.149],[k*.14,.289,.115],[k*.118,.411,.096]],.0046))
+const caseRing=new T.TorusGeometry(.077,.006,8,36).rotateY(Math.PI/2)
+const brakeTrack=new T.TorusGeometry(.149,.0021,6,52).rotateY(Math.PI/2)
+const casePlates=[-1,1].map(k=>tubePath([[k*.228,.329,.122],[k*.27,.509,.149],[k*.245,.648,.019],[k*.22,.71,-.124]],.016))
 function rollingWheel(front,paint){
  const w=front?.71:1
  const wheel=build(p=>{
   p(0x131418,0,0,0,1,w,1,tire,0,0,Math.PI/2)
   p(0x353840,0,0,0,.088,.26,.088,tube,0,0,Math.PI/2)
   for(const s of [-1,1]){
+   p(0x25262a,s*.103*w,0,0,1,1,1,bead)
    p(carbon,s*.072*w,0,0,1,1,1,rimHoop)
    p(paint,s*.083*w,0,0,1,1,1,rimLine)
    const x=s*(front?.08:.099)
    if(front||s<0){
+    p(0x868582,x,0,0,1,1,1,brakeTrack)
     p(alloy,x,0,0,1,1,1,discRing,0,s<0?Math.PI:0)
    }
    for(let i=0;i<6;i++){
@@ -167,7 +182,10 @@ function rollingWheel(front,paint){
   }
  },paint)
  wheel.position.set(0,axleRadius,front?-span:span)
- for(const mesh of wheel.children)if(mesh.geometry===discRing)mesh.material=brushed
+ for(const mesh of wheel.children){
+  if(mesh.geometry===discRing)mesh.material=brushed
+  if(mesh.geometry===tire||mesh.geometry===bead||mesh.geometry===treadGroove)mesh.material=roadRubber
+ }
  return wheel
 }
 // Four swept tubes meet the twin collector under the sump.
@@ -218,8 +236,14 @@ function bodywork(paint,wing){
   p(carbon,0,.817,-.987,.153,.066,.082,ball,-.22)
   p(0x05070b,0,.816,-1.014,.105,.045,.039,ball)
   for(let j=-3;j<=3;j++)p(0x363944,j*.012,.816,-1.035,.003,.034,.004)
-  p(steel,0,1.059,-.32,.096,.017,.096,tube)
-  p(black,0,1.07,-.32,.062,.007,.062,tube)
+  p(carbon,0,1.066,-.32,.112,.012,.112,tube)
+  p(steel,0,1.072,-.32,.099,.006,.099,tube)
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3
+   p(carbon,.041*Math.sin(a),1.075,-.32+.041*Math.cos(a),.006,.002,.006,tube)
+  }
+  p(black,0,1.076,-.32,.062,.007,.062,tube)
+  p(alloy,0,1.08,-.32,.025,.003,.039)
   p(0x333842,0,.403,.345,.044,.31,.044,tube,-.62)
   p(0xf9ae22,0,.438,.37,1,1,1,coil,-.62)
   if(wing)p(carbon,0,1.069,.895,.57,.022,.12)
@@ -256,6 +280,16 @@ function bodywork(paint,wing){
    for(let j=0;j<3;j++)p(0x737983,s*.317,.656+.05*j,-.568,.018,.014,.175,cube,.43)
    p(carbon,s*.326,.753,-.753,.207,.024,.178,cube,-.18,0,-s*.24)
    p(white,s*.293,.851,-.619,.025,.024,.317,cube,.265,s*.062)
+   // Tubular cradle, machined crankcase cover and adjustable footrest.
+   p(0x555664,0,0,0,1,1,1,casePlates[s>0?1:0])
+   p(0xb75828,s*.292,.439,-.042,1,1,1,caseRing)
+   p(0x533931,s*.291,.439,-.042,.107,.014,.107,tube,0,0,Math.PI/2)
+   p(0x202126,s*.299,.439,-.042,.074,.01,.074,tube,0,0,Math.PI/2)
+   for(let i=-1;i<=1;i++)p(alloy,s*.307,.439+i*.012,-.042,.004,.004,.048,cube,-.24)
+   p(alloy,s*.225,.487,.234,.028,.21,.045,cube,.62)
+   p(steel,s*.225,.517,.294,.028,.26,.042,cube,.91)
+   p(0x43454a,s*.25,.399,.167,.041,.112,.041,tube,0,0,Math.PI/2)
+   for(let j=0;j<5;j++)p(alloy,s*(.24+j*.013),.4,.167,.044,.005,.044,tube,0,0,Math.PI/2)
    p(0x55545c,s*.221,.564,.069,.05,.526,.074,cube,-.638)
    p(gold,s*.253,.439,-.042,.199,.052,.199,tube,0,0,Math.PI/2)
    p(carbon,s*.281,.439,-.042,.173,.014,.173,tube,0,0,Math.PI/2)
@@ -359,6 +393,7 @@ function riderRig(frame,paint){
   for(const s of [-1,1]){
    for(let j=0;j<5;j++)p(0x46484f,s*.175,.228+.022*j,.128,.051,.01,.032,ball,.05,0,-s*.23)
    p(0x11131b,s*.222,.413,.042,.15,.163,.208,ball)
+   for(let i=0;i<3;i++)p(0x16181d,s*.201,.377+i*.021,.127,.074,.01,.053,ball,.15,0,s*.24)
    p(0xa7a9aa,s*.275,.426,.039,.059,.119,.157,ball,0,0,s*.4)
    p(paint,s*.204,.402,.007,.193,.187,.236,ball)
    p(white,s*.222,.427,.035,.173,.108,.203,ball)
@@ -487,15 +522,24 @@ function buildRaio(paint,wing,rider){
  const fork=build(p=>{
   p(paint,0,0,0,1,1,1,mudguard)
   for(const s of [-1,1]){
+   p(0x151820,0,0,0,1,1,1,brakeHoses[s>0?1:0])
    p(alloy,s*.111,.189,.047,.039,.43,.039,tube,.244)
    p(carbon,s*.111,.077,.019,.066,.214,.066,tube,.244)
-   p(gold,s*.089,.056,.126,.052,.113,.056,cube,.26)
+   p(0x363942,s*.09,.055,.126,.056,.121,.063,cube,.26)
+   p(gold,s*.109,.056,.126,.028,.113,.056,cube,.26)
+   for(const k of [-1,1]){
+    p(steel,s*.124,.056+k*.035,.126+k*.009,.014,.005,.014,tube,0,0,Math.PI/2)
+    p(alloy,s*.111,.163+k*.012,.041+k*.003,.069,.007,.069,tube,.244)
+   }
+   p(steel,s*.146,0,0,.041,.013,.041,tube,0,0,Math.PI/2)
   }
  },paint)
  fork.position.copy(front.position)
  const swing=build(p=>{
   p(carbon,0,0,0,1,1,1,rearHugger,1.02)
   for(const s of [-1,1]){
+   p(steel,s*.184,.003,-.073,.009,.046,.174,cube,.05)
+   for(let j=1;j<7;j++)p(carbon,s*.19,.006,-.038-j*.015,.004,.019,.003)
    p(0x3c414b,s*.154,0,-.316,.055,.081,.644,cube,.06)
    p(carbon,s*.154,.042,-.372,.048,.046,.466,cube,.196)
    p(steel,s*.154,0,0,.074,.05,.05,tube,0,0,Math.PI/2)
