@@ -1,55 +1,78 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Redline — Highway Traffic</title>
+﻿<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Redline • Costa Sul</title>
 <style>
-:root{color-scheme:dark;font:15px/1.4 system-ui,Segoe UI,sans-serif}*{box-sizing:border-box}body{margin:0;background:#11151b;color:#f5f7fa;overflow:hidden}canvas{display:block;width:100vw;height:100vh}.hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 8px #000}.top{position:absolute;left:24px;top:20px;display:flex;gap:10px}.pill,.panel{background:#111a24cc;border:1px solid #ffffff24;border-radius:12px;padding:9px 13px;backdrop-filter:blur(8px)}.brand{font-weight:900;letter-spacing:.16em;color:#ff593c}.right{position:absolute;right:24px;top:20px;text-align:right}.speed{position:absolute;right:28px;bottom:27px;text-align:right}.speed b{font-size:clamp(48px,9vw,100px);line-height:.9;font-variant-numeric:tabular-nums}.speed small{display:block;color:#c8d1da;letter-spacing:.15em}.stats{position:absolute;left:24px;bottom:26px;min-width:190px}.stats strong{font-size:23px}.help{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);color:#e5eaf0;background:#111a24b8;padding:8px 12px;border-radius:9px;white-space:nowrap;font-size:12px}.message{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(24px,5vw,56px);font-weight:900;letter-spacing:.12em;color:#ff674c;display:none}.gear{font-size:34px;color:#ffb25c}.muted{color:#bac5d0;font-size:12px}.bar{height:5px;background:#ffffff28;border-radius:5px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#ffb347}
-</style></head><body>
-<canvas id="game" aria-label="Jogo Redline: pilote a moto na rodovia"></canvas>
-<div class="hud"><div class="top"><div class="pill brand">REDLINE</div><div class="pill">HIGHWAY RUN</div><div class="pill" id="cameraTag">CHASE CAM</div></div><div class="right panel"><b id="score">0</b><div class="muted">PONTOS · <span id="combo">COMBO x1</span></div><div class="bar" style="width:150px"><i id="comboBar" style="width:100%"></i></div></div><div class="stats panel"><strong class="gear" id="gear">1ª</strong> <span id="rpm">1.4k RPM</span><div class="muted" id="lean">INCLINAÇÃO 0°</div><div class="muted" id="fps">60 FPS</div></div><div class="speed"><b id="speed">0</b><small>KM/H</small></div><div class="help">W/↑ acelerar · S/↓ freio · A D/← → direção · Espaço freio traseiro · C câmera · R reiniciar</div><div class="message" id="crash">QUEDA · PRESSIONE R</div></div>
-<script>
-(()=>{
-'use strict';
-const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
-const ui={speed:document.querySelector('#speed'),gear:document.querySelector('#gear'),rpm:document.querySelector('#rpm'),lean:document.querySelector('#lean'),fps:document.querySelector('#fps'),score:document.querySelector('#score'),combo:document.querySelector('#combo'),bar:document.querySelector('#comboBar'),cam:document.querySelector('#cameraTag'),crash:document.querySelector('#crash')};
-let W=innerWidth,H=innerHeight,DPR=1;function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
-const keys=new Set();addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyC'&&!e.repeat){camera=(camera+1)%3;ui.cam.textContent=['CHASE CAM','HELMET CAM','COCKPIT CAM'][camera]}if(e.code==='KeyR')reset()});addEventListener('keyup',e=>keys.delete(e.code));
-let camera=0,last=performance.now(),frames=0,fpsTime=0,shownFps=60;
-const bike={x:0,v:0,lean:0,rpm:1400,gear:1,crashed:false,score:0,combo:1,comboTime:0,travel:0};
-const lanes=[-1,0,1],cars=[];let spawnTimer=0;
-const colors=['#e34a42','#e0dfd4','#3978aa','#e9a43c','#6e7782','#59a575'];
-function spawnCar(){if(cars.length>=9)return;let lane=lanes[Math.floor(Math.random()*3)],z=650+Math.random()*450; if(cars.some(c=>Math.abs(c.z-z)<105&&c.lane===lane))return;cars.push({lane,x:lane*0.68,z,speed:22+Math.random()*22,color:colors[Math.floor(Math.random()*colors.length)],blink:0})}
-for(let i=0;i<3;i++)spawnCar();
-function reset(){bike.x=0;bike.v=0;bike.lean=0;bike.rpm=1400;bike.gear=1;bike.crashed=false;bike.travel=0;bike.combo=1;bike.comboTime=0;cars.length=0;for(let i=0;i<3;i++)spawnCar();ui.crash.style.display='none'}
-function gamepad(){let p=navigator.getGamepads?.()[0];if(!p)return{throttle:0,brake:0,steer:0,rear:0};let axis=p.axes[0]||0;let rt=p.buttons[7]?.value||0,lt=p.buttons[6]?.value||0;return{throttle:rt,brake:lt,steer:axis,rear:p.buttons[1]?.pressed?1:0}}
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function controls(){let g=gamepad();return{throttle:Math.max(g.throttle,keys.has('KeyW')||keys.has('ArrowUp')?1:0),brake:Math.max(g.brake,keys.has('KeyS')||keys.has('ArrowDown')?1:0),steer:clamp(g.steer+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),-1,1),rear:Math.max(g.rear,keys.has('Space')?1:0)}}
-function step(dt){if(bike.crashed)return;let c=controls();let acc=10.8*c.throttle-17*c.brake-5.5*c.rear-0.014*bike.v*bike.v-0.18;bike.v=clamp(bike.v+acc*dt,0,78);bike.x=clamp(bike.x+c.steer*(0.48+bike.v*.019)*dt,-1.72,1.72);bike.lean+=(c.steer*clamp(bike.v/19,0,1)*43-bike.lean)*Math.min(1,dt*5.5);bike.travel+=bike.v*dt;
-let gearSpeeds=[0,17,29,42,55,67,80],g=1;while(g<6&&bike.v>gearSpeeds[g]+2)g++;bike.gear=g;let low=gearSpeeds[g-1],high=gearSpeeds[g]||85;bike.rpm=clamp(1200+(bike.v-low)/(high-low)*7200+ c.throttle*650,1200,9800);
-spawnTimer-=dt;if(spawnTimer<0){spawnCar();spawnTimer=1.5+Math.random()*1.5}
-for(let i=cars.length-1;i>=0;i--){let car=cars[i];car.z-=(bike.v-car.speed)*dt;car.blink+=dt;if(car.z<-100){cars.splice(i,1);continue}let dist=Math.abs(car.x-bike.x)*5.2; if(car.z>0&&car.z<17&&dist<1.55){bike.crashed=true;ui.crash.style.display='block';bike.combo=1;break}if(car.z>0&&car.z<36&&car.z>bike.v*dt*1.2&&dist<2.5&&dist>1.45&&bike.v>16&&car.lastNear!==Math.floor(bike.travel/18)){car.lastNear=Math.floor(bike.travel/18);bike.score+=Math.round((80+bike.v*2)*bike.combo);bike.combo=Math.min(9,bike.combo+1);bike.comboTime=4}}
-if(bike.comboTime>0){bike.comboTime-=dt;if(bike.comboTime<=0)bike.combo=1} }
-function polygon(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
-function draw(){let sky=ctx.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#273a55');sky.addColorStop(.52,'#d78b68');sky.addColorStop(1,'#f8bd77');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);let horizon=H*.39;
-// sun and distant hills
-let sunX=W*.77,sunY=H*.2;let glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,H*.17);glow.addColorStop(0,'#ffe9adbb');glow.addColorStop(1,'#ffc27300');ctx.fillStyle=glow;ctx.fillRect(sunX-H*.18,sunY-H*.18,H*.36,H*.36);ctx.fillStyle='#ffe3a1';ctx.beginPath();ctx.arc(sunX,sunY,Math.max(20,H*.035),0,Math.PI*2);ctx.fill();polygon([[0,horizon+30],[W*.14,horizon-9],[W*.27,horizon+23],[W*.43,horizon-20],[W*.57,horizon+19],[W*.72,horizon-7],[W*.88,horizon+26],[W,horizon-6],[W,H*.58],[0,H*.58]],'#566456');
-ctx.fillStyle='#3c554c';ctx.fillRect(0,horizon+28,W,H-horizon);
-let center=W*.5-bike.x*W*.11,near=H*1.04,far=horizon;let halfNear=W*.58,halfFar=W*.045;polygon([[center-halfFar,far],[center+halfFar,far],[center+halfNear,near],[center-halfNear,near]],'#303439');
-// roadside shoulders and rails
-for(let side of [-1,1]){let x1=center+side*halfFar,x2=center+side*halfNear;ctx.strokeStyle='#b8b6a4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,far);ctx.lineTo(x2,near);ctx.stroke();ctx.strokeStyle='#5c615d';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x1+side*8,far);ctx.lineTo(x2+side*24,near);ctx.stroke()}
-// road edge and lane markings with motion
-ctx.strokeStyle='#e5d5a9';ctx.lineWidth=2;for(let j=1;j<=2;j++){let xf=far+(near-far)*j/3;let y=far+((bike.travel*.7+xf)%(near-far));let t=(y-far)/(near-far),half=halfFar+(halfNear-halfFar)*t;let x=center-half+2*half*j/3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,Math.min(near,y+Math.max(3,t*40)));ctx.stroke()}
-// roadside posts and sparse trees
-for(let i=0;i<11;i++){let d=(i/11+(bike.travel/72)%1),y=far+d*(near-far),t=d,spread=halfFar+(halfNear-halfFar)*t;for(let side of [-1,1]){let x=center+side*(spread+12+Math.sin(i*9)*4),h=8+t*42;ctx.fillStyle='#293b32';ctx.fillRect(x-h*.12,y-h,h*.24,h);ctx.fillStyle=i%2?'#365344':'#405944';ctx.beginPath();ctx.arc(x,y-h,h*.33,0,Math.PI*2);ctx.fill();if(i%2===0){ctx.strokeStyle='#b8b5a3';ctx.lineWidth=Math.max(1,t*2);ctx.beginPath();ctx.moveTo(x+side*h*.35,y-h*.9);ctx.lineTo(x+side*(h*.35+12*t),y-h*.9);ctx.stroke()}}}
-// traffic cars, distant to close
-for(const car of [...cars].sort((a,b)=>b.z-a.z)){if(car.z<0||car.z>1250)continue;let t=1-car.z/1250,y=far+t*(near-far),scale=.1+t*.95,x=center+car.x*halfNear*.34;let w=30*scale+3,h=42*scale+3;ctx.save();ctx.translate(x,y);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,h*.42,w*.65,h*.2,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=car.color;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h*.14);ctx.fill();ctx.fillStyle='#18232a';ctx.beginPath();ctx.roundRect(-w*.36,-h*.34,w*.72,h*.27,h*.1);ctx.fill();ctx.fillStyle='#ffcf86';ctx.fillRect(-w*.38,h*.31,w*.2,Math.max(2,3*scale));ctx.fillRect(w*.18,h*.31,w*.2,Math.max(2,3*scale));ctx.fillStyle='#17191d';ctx.fillRect(-w*.58,-h*.13,w*.16,h*.34);ctx.fillRect(w*.42,-h*.13,w*.16,h*.34);ctx.restore()}
-// roadside signage
-ctx.save();ctx.translate(W*.13,H*.47);ctx.fillStyle='#4a4b49';ctx.fillRect(0,0,5,H*.14);ctx.fillStyle='#315b4d';ctx.fillRect(-25,-21,88,27);ctx.strokeStyle='#ded8be';ctx.lineWidth=2;ctx.strokeRect(-25,-21,88,27);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.fillText('COSTA · 24',-18,-4);ctx.restore();
-// vignette
-let vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#07101a88');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-if(camera===0)drawBike(center,H);else if(camera===1){ctx.fillStyle='#101419';ctx.beginPath();ctx.arc(W/2,H*1.12,W*.54,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#080b0f';ctx.fillRect(W*.32,H*.91,W*.36,H*.12);ctx.strokeStyle='#707b83';ctx.lineWidth=5;ctx.beginPath();ctx.arc(W/2,H*1.08,W*.42,Math.PI*1.18,Math.PI*1.82);ctx.stroke()}else{drawBike(center,H);ctx.fillStyle='#101419';ctx.fillRect(W*.39,H*.92,W*.22,H*.08);ctx.fillStyle='#222a30';ctx.fillRect(W*.435,H*.88,W*.13,H*.075);ctx.fillStyle='#54b7cf';ctx.fillRect(W*.455,H*.895,W*.09,H*.045)} }
-function drawBike(cx,Hh){let y=Hh*.83,lean=bike.lean*Math.PI/180;ctx.save();ctx.translate(cx+bike.x*W*.025,y);ctx.rotate(-lean*.28);let s=Math.min(W,Hh)/800;ctx.scale(s,s);ctx.fillStyle='#080a0c';ctx.beginPath();ctx.ellipse(0,87,25,54,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8d2d4';ctx.beginPath();ctx.ellipse(0,89,10,35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171b20';ctx.beginPath();ctx.ellipse(0,-5,13,25,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#cad5dc';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(0,73);ctx.stroke();ctx.fillStyle='#e34334';polygon([[-12,-47],[12,-47],[28,11],[16,45],[-16,45],[-28,11]],'#d8342d');ctx.fillStyle='#242d35';polygon([[-12,-51],[12,-51],[5,-78],[-8,-78]],'#121820');ctx.fillStyle='#ddd4c4';ctx.beginPath();ctx.ellipse(0,-51,12,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#20272b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-17,-20);ctx.lineTo(-42,-38);ctx.lineTo(42,-38);ctx.lineTo(17,-20);ctx.stroke();ctx.fillStyle='#161a1f';ctx.fillRect(-21,-91,42,21);ctx.beginPath();ctx.arc(0,-91,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e7a63c';ctx.fillRect(-5,-62,10,4);ctx.restore()}
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;step(dt);draw();frames++;fpsTime+=dt;if(fpsTime>.5){shownFps=Math.round(frames/fpsTime);frames=0;fpsTime=0}ui.speed.textContent=Math.round(bike.v*3.6);ui.gear.textContent=['N','1ª','2ª','3ª','4ª','5ª','6ª'][bike.gear];ui.rpm.textContent=(bike.rpm/1000).toFixed(1)+'k RPM';ui.lean.textContent='INCLINAÇÃO '+Math.round(Math.abs(bike.lean))+'°';ui.fps.textContent=shownFps+' FPS';ui.score.textContent=Math.floor(bike.score).toLocaleString('pt-BR');ui.combo.textContent='COMBO x'+bike.combo;ui.bar.style.width=(bike.comboTime>0?bike.comboTime/4*100:100)+'%';requestAnimationFrame(frame)}requestAnimationFrame(frame);
-})();
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;color:white;background:#101623;font:15px system-ui;overflow:hidden;touch-action:none;user-select:none}canvas,#hud,#cover{position:fixed;inset:0;width:100%;height:100%}#cover{background:linear-gradient(90deg,#071322ef,transparent 85%);overflow:auto;touch-action:pan-y;padding:6vh 6vw}main{width:min(390px,88vw)}h1{font:italic 1000 clamp(48px,8vw,82px)/1 Arial;letter-spacing:-.065em;margin:12px 0}em,b{color:#ff613b}small,label{font:bold 12px system-ui;letter-spacing:1px;color:#c4d6e4}p{line-height:1.55}button,select,input{accent-color:coral;font:inherit;color:white;background:#182736ed;border:1px solid #ffffff30;padding:10px;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover,button:focus{border-color:coral}select,#go{width:100%;margin:5px 0 12px}#go{background:#ed4926;font:bold italic 20px Arial;padding:15px}details{background:#071322cf;border-radius:8px;padding:11px;margin-bottom:9px}summary{cursor:pointer}#hud{pointer-events:none;text-shadow:0 2px 5px #011}aside{position:absolute;padding:12px;background:#091525bf;border-radius:10px}#info{top:3%;left:3%}#dial{bottom:4%;right:3%;text-align:right}strong{font:italic bold 54px Arial}meter{display:block;width:100%}#msg{position:absolute;top:27%;width:100%;text-align:center;font:bold italic 24px Arial}#pause{position:absolute;right:3%;top:3%;pointer-events:auto}#touch{display:none;position:absolute;bottom:3%;width:100%;justify-content:space-between}#touch button{pointer-events:auto;padding:16px 12px;touch-action:none}#touch button:active{background:tomato}@media(pointer:coarse),(max-width:760px){#touch{display:flex}#dial{bottom:24%}strong{font-size:32px}#cover{padding-top:3vh}aside{font-size:12px;padding:6px}}
+</style>
+<style>
+#cityActions{position:absolute;top:3%;right:calc(3% + 59px);pointer-events:auto;font-size:13px}
+#navigator:not([hidden]){position:fixed;inset:0;z-index:20;background:#06101af7;display:flex;align-items:center;justify-content:center;gap:3vw;padding:3vh 4vw}
+#atlasMap{position:static;cursor:crosshair;width:min(53vw,78vh);height:auto;border-radius:16px;border:1px solid #ffffff22}
+#trip{width:min(345px,35vw)}
+#trip h2{font-size:clamp(20px,3vw,34px);line-height:1.15;margin:12px 0}
+#trip small{color:#47e7c0;letter-spacing:2px}
+#trip p{color:#c0d1df;font-size:14px}
+#trip #distance{color:#ffbc7f;font-weight:bold}
+#trip button{margin:3px 2px 3px 0}
+#trip #routeGo{background:#f3532f;color:white}
+@media(max-width:760px){#cityActions{top:17%;right:3%}#cityActions button{padding:6px}#spMap{bottom:24%!important}#trip p{font-size:11px}#trip button{padding:6px}}
+@media(orientation:portrait){#navigator:not([hidden]){flex-direction:column}#atlasMap{width:min(88vw,46vh)}#trip{width:90vw}#trip p{margin:5px 0}}
+#dealer:not([hidden]){position:fixed;inset:0;z-index:25;background:linear-gradient(90deg,#05111cf5,#05111c03);display:flex;align-items:center;padding:6vw}
+#dealer article{width:min(460px,89vw);padding:28px;border-radius:18px;background:#0b1a26f2;box-shadow:0 12px 80px #0005;border:1px solid #ffffff27;color:white}
+#dealer small{letter-spacing:3px;color:#5cedcd;font-weight:800}
+#dealer h2{font-size:clamp(22px,3vw,32px);margin:16px 0}
+#dealer p{font-size:14px;line-height:1.6;color:#c1d4df}
+#dealer button{margin:4px;padding:12px}
+#chooseBike{background:#e44c27;color:white}
+#chooseBike:disabled{opacity:.45}
+@media(max-aspect-ratio:5/4){#dealer:not([hidden]){align-items:flex-end;padding:3vw}#dealer article{width:100%;padding:16px}#dealer h2{margin:6px 0}#dealer p{margin:5px 0}}
+</style>
+<section id="dealer" hidden aria-label="Concessionária">
+<article><small>CENTRO　/　REDLINE MOTORS</small><h2 id="offer"></h2>
+<p id="wallet"></p><button onclick="dealerCommand(14)" aria-label="Anterior">←</button>
+<button onclick="dealerCommand(15)" aria-label="Próxima">→</button>
+<button id="chooseBike" onclick="dealerCommand(0)"></button>
+<button onclick="dealerCommand(1)">Sair</button><p id="shopTip"></p></article></section>
+<section id="navigator" hidden aria-label="Mapa de São Paulo">
+<canvas id="atlasMap" width="1240" height="1460"></canvas>
+<div id="trip"><small>SÃO PAULO　/　EXPLORAR</small>
+<h2 id="place"></h2><p id="distance"></p>
+<button onclick="atlasCommand(14)">←</button><button onclick="atlasCommand(15)">→</button>
+<button id="jobStart" onclick="deliveryToggle()" style="background:#167863">Entregas</button><button id="routeGo" onclick="atlasClose('go')">Traçar rota</button>
+<p>Clique no mapa para marcar uma via ou escolha um destino com as setas. Confirme com Enter ou X.</p>
+<button onclick="atlasClose('clear')">Limpar rota</button><button onclick="atlasClose()">Voltar</button>
+<p>Tab ou ↓ abre o mapa. Esc ou ○ volta ao jogo.</p></div></section>
+<canvas id="view"></canvas><button hidden id="parkNotice" onclick="parkToggle()" style="position:fixed;left:50%;bottom:4%;transform:translateX(-50%);background:#071928db;color:white;padding:14px 24px;z-index:6;border:1px solid #789999;border-radius:10px">IBIRAPUERA　 •　 A/D girar　 W/S altura　 •　 M voltar</button>
+<div id="hud" hidden><canvas id="spMap" width="368" height="412" hidden style="position:absolute;inset:auto auto 4% 3%;width:min(22vw,184px);height:auto;border:1px solid #90e6df66;border-radius:14px;pointer-events:auto;cursor:pointer"></canvas><aside id="info"></aside><aside id="dial"></aside><div id="msg"></div><button id="pause">Ⅱ</button>
+<div id="cityActions" hidden><button onclick="atlasOpen()">Tab　Mapa</button> <button id="getOff" onclick="walkToggle()">B　Descer</button></div>
+<div id="touch"><div><button data-k="KeyA">◀</button> <button data-k="KeyD">▶</button> <button data-k="KeyG">G</button><button data-k="KeyF">RL</button><button data-k="KeyC">C</button></div><div><button data-k="KeyQ">−</button><button data-k="KeyE">+</button> <button data-k="Space">TR</button><button data-k="KeyS">FREIO</button><button data-k="KeyW">GÁS</button></div></div></div>
+<div id="studioBar" hidden style="position:fixed;inset:0 0 auto;z-index:10;padding:18px 4%;background:linear-gradient(#08101bd9,transparent)"><button onclick="closeStudio()" style="float:right">Voltar · Esc</button><small>REDLINE　 /　 ESTÚDIO 360°</small><h2 id="studioName" style="margin:6px 0 12px"></h2><button onclick="openStudio()">Moto</button> <button onclick="openStudio(true)">Carro</button>　<small>Arraste para girar · Roda do mouse para zoom</small></div>
+<div id="cover"><main>
+<small>BR • COSTA SUL &nbsp; / &nbsp; RODOVIA 07</small>
+<h1>RED<em>LINE</em></h1>
+<p id="status"></p>
+<button id="go">PILOTAR &nbsp; →</button>
+<button id="exit" hidden>Encerrar corrida</button><div id="setup"><button onclick="openStudio()" style="width:100%;margin-bottom:10px">Inspecionar moto e carro　360°</button>
+<label>PINTURA DA RAIO 600<select id="trim"><option>Cor da garagem</option><option selected>Polar • branco e azul</option><option>Fogo • laranja e grafite</option></select></label>
+<label>DESAFIO<select id="mode"><option>Corrida infinita</option><option>Contra o relógio</option><option>Passeio livre</option><option>Rota costeira • campanha</option><option>Entrega expressa</option><option>Caça ao líder</option><option>Racha de 3 km</option><option selected>São Paulo • Mundo aberto</option></select></label>
+<label id="spStartRow" hidden>INÍCIO EM SÃO PAULO<select id="spStart"><option>Paulista</option><option>Nove de Julho • Jardins</option><option>Nove de Julho • Centro</option><option>23 de Maio • Ibirapuera</option><option>23 de Maio • Paulista</option><option>Rebouças • Pinheiros</option><option>Marginal Pinheiros</option><option>Ponte Eusébio Matoso</option><option>Acesso ao Cebolão</option><option>Marginal Tietê</option><option>Ponte dos Remédios</option><option>Vila Aurora • Praça livre</option><option>Centro • Redline Motors</option><option>Entregas • Jardim do Oeste</option><option selected>Faria Lima • Jardins</option><option>Volta dos Jardins • 1,1 km</option></select></label><label id="startArea" hidden>INÍCIO DO PASSEIO<select id="area"><option>Orla</option><option>Centro</option><option>Túnel</option><option>Serra</option></select></label>
+<label for="density">TRÂNSITO　<output id="densityLabel"></output></label>
+<input style="width:100%;padding:0;margin:6px 0 12px" id="density" type="range" min="0" max="100" value="60">
+<small id="densityNote"></small>
+<label>GARAGEM<select id="model"></select></label>
+<details><summary>Personalização e melhorias</summary><p>Cor <input id="paint" type="color" value="#ff421e"> <label><input type="checkbox" id="wing"> Aerofólio</label></p><div id="parts"></div></details>
+<label>GRÁFICOS<select id="quality"><option>Baixo</option><option>Médio</option><option selected>Alto</option><option>Ultra</option></select></label>
+<label>AMBIENTE<select id="weather"><option>Fim de tarde</option><option>Chuva</option><option>Noite</option><option>Dinâmico</option><option>Sol alto</option><option>Noite com chuva</option></select></label>
+</div>
+<details><summary>Pilotagem e controles</summary>
+<select id="level"><option>Arcade</option><option selected>Simulação leve</option><option>Simulação</option></select>
+<label>Grau e RL • câmera externa<select id="stuntCam"><option value="front">Frente da moto</option><option value="road">Seguir a pista</option></select></label>
+<label><input type="checkbox" id="abs" checked> ABS <input type="checkbox" id="tc" checked> Tração <input type="checkbox" id="manual"> Manual</label>
+<p>Resposta do analógico <output id="feedback"></output><br><meter id="previewAxis" style="width:100%" min="-100" max="100" value="0"></meter><br>Sensibilidade <output id="sValue"></output> <input type="range" id="sens" min="50" max="160" value="100"><br>Zona morta <output id="dValue"></output> <input id="dead" type="range" min="0" max="40" value="10"><br><button id="neutral">Medir centro • 2 s</button> <button id="factory">Restaurar</button><br><small id="measure">Solte o analógico antes de medir.</small></p>
+<label><input id="invert" type="checkbox"> Inverter direção <input id="sound" type="checkbox" checked> Som <input id="rumble" type="checkbox" checked> Vibração</label>
+<p><label>Vibração R2 <input type="range" id="r2power" min="0" max="8" value="2"> <output id="r2label">2/8</output></label><br>
+<label>Resistência L2 <input type="range" id="l2power" min="0" max="8" value="3"> <output id="l2label">3/8</output></label></p>
+<button id="testBrake" disabled>Testar L2 por 4 s</button>
+<p>Conecte o DualSense para usar os comandos diretamente. X inicia, R2 acelera, L2 freia e Options pausa. Em movimento, puxe o analógico esquerdo para baixo para dar grau ou empurre para cima com L2 para fazer RL. Volte ao centro para pousar.</p><button id="adaptive">Conectar DualSense • Bluetooth / USB</button> <small>Experimental</small> <button id="pulse" disabled>Testar vibração</button><p id="axes"></p><p id="device"></p><div id="bindings"></div></details>
+<small>EM MOVIMENTO • ANALÓGICO ESQUERDO<br>↓ GRAU　 ↑ + L2 RL　 CENTRO • POUSAR<br>TAB • MAPA　 D NO MAPA • ENTREGAS<br>M • MIRANTE EM SÃO PAULO<br>R3 OU V • FRENTE NA MANOBRA<br>G + W • GRAU　 F + S • RL<br>W S • ACELERAR / FREAR　 A D • VIRAR<br>ESPAÇO • FREIO TRASEIRO　 C • CÂMERA<br>Q E • MARCHAS　 V • RETROVISÃO　 P • PAUSA</small>
+</main></div>
+<script src="vendor/build/three.min.js"></script><script src="src/textures.js"></script><script src="src/pista.js"></script><script src="src/dia.js"></script><script src="src/world.js"></script><script src="src/raio.js"></script><script src="src/pedra.js"></script><script src="src/outono.js"></script><script src="src/serra.js"></script><script src="src/quadras.js"></script><script src="src/cidade.js"></script><script src="src/desgaste.js"></script><script src="src/route.js"></script><script src="src/impact.js"></script><script src="src/fall.js"></script><script src="src/dualsense.js"></script><script src="src/dynamics.js"></script><script src="src/mirrors.js"></script><script src="src/nove.js"></script><script src="src/ibirapuera.js"></script><script src="src/tiete.js"></script><script src="src/pinheiros.js"></script><script src="src/aurora.js"></script><script src="src/oeste.js"></script><script src="src/elva-local.js"></script><script src="src/avenida.js"></script><script src="src/jk.js"></script><script src="src/jardins.js"></script><script src="src/dispatch.js"></script><script src="src/central.js"></script><script src="src/market.js"></script><script src="src/atlas.js"></script><script src="src/walk.js"></script><script src="src/paulista.js"></script><script src="src/atelier.js"></script><script src="src/game.js"></script></html>

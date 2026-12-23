@@ -1,0 +1,38 @@
+﻿# Redline 22 • Teste rápido no Windows
+
+1. Extraia o ZIP inteiro em uma pasta. Abra index.html no Chrome ou Edge. O jogo funciona offline com as pastas src e vendor ao lado do HTML.
+2. Escolha a Raio 600 e a pintura Polar ou Fogo. Selecione Inspecionar moto e carro. Arraste para girar, use a roda do mouse para aproximar, selecione Carro e pressione Esc para voltar. No controle, use analógico esquerdo, X para trocar e círculo para voltar. O ZIP traz o Brisa GT. O Elva fica apenas na instalação local que possui o modelo.
+3. A abertura padrão é São Paulo na Faria Lima. Para um teste reproduzível, deixe o trânsito em 60%, Gráficos em Alto e clima em Sol alto. Se o menu abrir com trânsito em 0%, mude antes de sair. Clique em Pilotar.
+4. Observe o ponto de táxi na calçada direita e as pessoas caminhando. Siga ao lado da ciclovia. A cerca de 130 m, na JK, reduza para 15–20 km/h, solte o freio e incline o analógico aos poucos para a direita ou use D. Volte ao centro conforme a moto se alinhar. No sentido inverso use A ou analógico à esquerda. Atravesse o canteiro apenas nas aberturas.
+5. Abra Tab, escolha Cidade Jardim e trace a rota. Teste também Brasil e Santo Amaro. Repita com Noite com chuva e compare os faróis no piso. Se houver travamentos, selecione Médio ou Baixo e reinicie o passeio.
+
+## Volta dos Jardins
+
+1. Em Início em São Paulo selecione **Volta dos Jardins • 1,1 km**. Outra opção é abrir index.html com #volta ao final do endereço. Deixe o trânsito em 30% e clique em Pilotar.
+2. Siga o GPS. Vire à esquerda na JK, à esquerda na Santo Amaro e depois na Brasil. Volte à Faria Lima. Passe de moto pelos quatro pontos em ordem. O cronômetro inclui as paradas nos semáforos. A volta termina com uma mensagem e você continua livre para explorar.
+3. Para cancelar, use Tab e trace outra rota, limpe o GPS ou inicie uma entrega. Apenas abrir e fechar o mapa mantém a volta.
+4. Para observar Cidade Jardim, saia da Faria Lima no passeio livre e siga em frente pela JK até a próxima avenida. Observe o movimento nos dois sentidos, as setas e os pedestres. Repita com Noite com chuva.
+
+## Testar os comandos e semáforos
+
+- Em Pilotagem e controles, conecte o controle e solte o analógico esquerdo. Clique em Medir centro e aguarde dois segundos. Observe a entrada e a resposta em porcentagem. Ajuste a sensibilidade e use Restaurar para voltar a 100% e zona morta de 10%.
+- Para observar um ciclo, parta da Faria Lima e pare antes da faixa da JK, a cerca de 110 metros da largada. O painel indica o sinal. Aguarde cerca de 45 segundos. Confira se os carros param e os pedestres atravessam antes da abertura. Repita no cruzamento com Santo Amaro e nas faixas de Cidade Jardim.
+- O piloto é responsável por frear no vermelho. Durante a fase de pedestres há assistência de frenagem ao se aproximar da faixa, sujeita à velocidade e à aderência.
+- Teste aproximações a 15, 30 e 50 km/h. Para a curva fechada na JK reduza para cerca de 20 km/h ou menos. Observe o olhar do piloto na curva, o mergulho do garfo ao frear e o retorno ao soltar o freio.
+
+## Testar as entregas
+
+1. Em Desafio escolha São Paulo • Mundo aberto. Em Início em São Paulo selecione Entregas • Jardim do Oeste. Para a primeira tentativa, deixe o trânsito em 0%. Pressione Pilotar. Outra opção é acrescentar #entregas ao final do endereço de index.html e recarregar a página.
+2. A coleta fica a cerca de 51 m. Acelere com W ou R2, freie com S ou L2 e pare dentro do círculo verde por 1,5 segundo com o acelerador solto. Use A/D ou o analógico esquerdo para virar.
+3. O GPS avança para Redline Motors, Praça Aurora e Galpões do Tietê. Repita a parada em cada local. A última entrega acrescenta 450 créditos ao saldo. A opção de compra da concessionária é separada.
+4. Para iniciar uma entrega em outro ponto, abra o mapa com Tab ou direcional para baixo e pressione D ou triângulo no mapa. O mesmo comando cancela uma entrega ativa. Traçar outra rota ou limpar o GPS também cancela. O passeio reiniciado perde a missão em andamento.
+5. Repita com 50% ou 100% de trânsito e Noite com chuva. Confira o reflexo no asfalto, as setas dos carros e a preferência na faixa da Rua da Estação. Ative Som para ouvir motor, escapamento, vento e trânsito. Use C para alternar a câmera e P para pausar.
+6. No DualSense, conecte por Bluetooth ou USB, clique em Conectar DualSense e selecione o dispositivo no Chrome. Teste X, R2, L2 e analógico. Os efeitos adaptativos dependem do navegador, da permissão WebHID e do dispositivo. O teclado funciona sem essa autorização.
+
+Abra sempre a mesma cópia no mesmo perfil do navegador para preservar o progresso local. Outra pasta ou perfil pode ter um saldo diferente.
+
+## Origem dos recursos
+
+Asfalto com os mapas PBR do kit do projeto e Asphalt 02 de Rob Tuytel, Poly Haven, CC0. Cor, normal OpenGL e rugosidade estão incorporadas localmente. O céu usa Kloppenheim 06 (Pure Sky) e Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven, CC0. As demais origens do projeto estão no arquivo CREDITOS.md. Three.js usa a licença MIT incluída em vendor/LICENSE. A cidade, os detalhes das motos e o áudio desta etapa foram criados em código.
+
+[Asphalt 02](https://polyhaven.com/a/asphalt_02) · [Licença Poly Haven](https://polyhaven.com/license)
