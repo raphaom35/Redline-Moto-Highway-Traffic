@@ -103,31 +103,41 @@ function spUnseen(x,s){
 }
 // Conversão à direita em arco no último cruzamento, só com verde, vaga livre e tempo para completar.
 const ARC_R=7
+// Eixo u = sentido de marcha; v = lateral. A conversão à direita troca o eixo do carro.
+function arcWorld(c,u,v){return c.across?[u,v]:[v,u]}
 function arcClear(c,E){
- const lane=E-c.dir*1.9,x0=c.track+c.dir*ARC_R
- return !cars.some(o=>o!==c&&(o.across?(Math.abs(o.track-lane)<3.5&&(o.at-x0)*c.dir>-14&&(o.at-x0)*c.dir<32):
-  Math.abs(o.track-c.track)<4&&Math.abs(o.at-c.at)<14))
+ const d=c.dir,sg=c.across?-d:d,v1=c.track+sg*ARC_R,u1=E-d*1.9
+ const hit=(x,y)=>cars.some(o=>{
+  if(o===c)return false
+  const ox=o.across?o.at:o.track,oy=o.across?o.track:o.at
+  return Math.hypot(ox-x,oy-y)<15
+ })
+ const [x1,y1]=arcWorld(c,u1,v1)
+ const beyond=c.across?[x1,y1-d*14]:[x1+d*14,y1]
+ return !hit(x1,y1)&&!hit(...beyond)
 }
 function arcStart(c,E){
- const x0=c.track,sc=E-c.dir*(1.9+ARC_R),s0=E-c.dir*16
- c.arc={x0,cx:x0+c.dir*ARC_R,sc,E,h0:c.dir>0?0:Math.PI,phi:0,lead:Math.max(0,(sc-s0)*c.dir),run:0}
+ const d=c.dir,sg=c.across?-d:d,t0=c.track
+ c.arc={t0,sg,E,uc:E-d*(1.9+ARC_R),h0:c.across?d*Math.PI/2:d>0?0:Math.PI,phi:0,
+  lead:Math.max(0,16-1.9-ARC_R),run:0}
  c.speed=Math.max(c.speed,2)
 }
 function arcStep(c,dt){
- const a=c.arc
+ const a=c.arc,d=c.dir
  c.speed+=clamp(4.5-c.speed,-6*dt,1.9*dt)
  c.rotation+=dt*c.speed/.32
  c.brake.visible=false
  if(a.run<a.lead){
-  a.run=Math.min(a.lead,a.run+c.speed*dt);c.at=a.sc-c.dir*(a.lead-a.run);c.track=a.x0
+  a.run=Math.min(a.lead,a.run+c.speed*dt);c.at=a.uc-d*(a.lead-a.run);c.track=a.t0
   return
  }
  a.phi=Math.min(Math.PI/2,a.phi+c.speed*dt/ARC_R)
- const X=a.cx-c.dir*ARC_R*Math.cos(a.phi),S=a.sc+c.dir*ARC_R*Math.sin(a.phi)
- c.at=S;c.track=X;c.heading=a.h0+a.phi
+ const u=a.uc+d*ARC_R*Math.sin(a.phi),v=a.t0+a.sg*ARC_R*(1-Math.cos(a.phi))
+ c.at=u;c.track=v;c.heading=a.h0+a.phi
  if(a.phi>=Math.PI/2){
-  const dir=c.dir,idx=nearestSP(paulista.s,a.E)
-  Object.assign(c,{across:true,indexSP:idx,at:X,track:S,heading:dir*Math.PI/2,arc:null})
+  const was=c.across,nd=was?-d:d
+  Object.assign(c,{across:!was,dir:nd,indexSP:nearestSP(was?paulista.x:paulista.s,a.E),
+   at:v,track:u,heading:was?(nd>0?0:Math.PI):d*Math.PI/2,arc:null})
  }
 }
 function straightSP(c,dt){
@@ -153,8 +163,8 @@ function straightSP(c,dt){
   if(Math.abs(c.elevation)<2&&Math.abs(lat)<c.halfWidth+.7&&dx*c.dir>0&&dx*c.dir-1-c.l/2<gap){
    gap=dx*c.dir-1-c.l/2;leader=Math.max(0,b.v*Math.cos(b.sp.yaw-c.heading))
   }
-  if(closed&&!c.across&&paulista.s.includes(end)&&gap<1.4&&gap>-.25&&Math.abs(c.speed)<4.5&&
-     spPhase(false)===2&&b.t%24<5&&arcClear(c,end)){
+  if(closed&&(c.across?paulista.x:paulista.s).includes(end)&&gap<1.4&&gap>-.25&&Math.abs(c.speed)<4.5&&
+     spPhase(c.across)===2&&(b.t+(c.across?12:0))%24<5&&arcClear(c,end)){
    arcStart(c,end);return arcStep(c,dt)
   }
   const target=Math.min(c.goal,Math.sqrt(leader**2+6*Math.max(0,gap-1.2)))
