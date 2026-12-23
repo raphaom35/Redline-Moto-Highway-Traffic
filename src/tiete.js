@@ -95,7 +95,7 @@ currentMat.onBeforeCompile=function(shader){
 }
 // Each crown is a small group of off-axis leaf clusters. Reuse the existing
 // alpha-tested leaf texture and depth material in every camera pass.
-const riverBranch=new T.CylinderGeometry(.29,.5,1,6)
+const riverBranch=new T.CylinderGeometry(.29,.5,1,14)
 function bankTree(p,x,s){
  let seed=(Math.abs(x*6571+s*7817)*131)|0
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -110,7 +110,7 @@ function bankTree(p,x,s){
   const h=y-height*.32
   p(0x62503c,x+dx/2,y-h/2,-s+dz/2,.18,Math.hypot(h,reach),.18,riverBranch,
     Math.atan2(dz,h),0,-Math.atan2(dx,Math.hypot(h,dz)))
-  for(const a of [angle,angle+1.571])p(tint,x+dx,y,-s+dz,scale,scale*(.65+random()*.4),1,crownPlane,
+  for(const a of [angle,angle+1.047,angle+2.094])p(tint,x+dx,y,-s+dz,scale,scale*(.65+random()*.4),1,crownPlane,
     random()*.32-.16,a,random()*.4-.2)
  }
 }

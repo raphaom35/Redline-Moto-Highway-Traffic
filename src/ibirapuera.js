@@ -194,10 +194,10 @@ function parkBuild(p,boards){
   lamps.push([x+dx,s+ds,h+9.68])
  }
  function tree(x,s,h){
-  p(0x5c4530,x,h*.28,-s,.35,h*.63,.38,tube)
+  p(0x5c4530,x,h*.28,-s,.3+h*.012,h*.63,.3+h*.012,tube)
   const tint=[0x74a455,0x8cb561,0x62965a,0x9aa653,0x7da36a][Math.floor(rnd()*5)]
   const a=rnd()*3
-  for(let i=0;i<3;i++)p(tint,x,h*.76,-s,h*1.06,h*.97,1,crownPlane,0,a+i*1.047)
+  for(let i=0;i<5;i++)p(tint,x,h*(.74+.05*(i%2)),-s,h*(1.02-.06*(i%3)),h*(.9+.05*(i%2)),1,crownPlane,(i-2)*.07,a+i*.628)
  }
  // Grass verge outside the district. Paved strips sit above this terrain.
  p(0x69804c,960,-.32,-849,866,.56,1004,turfBox)
