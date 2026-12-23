@@ -10,3 +10,7 @@ Ambiente: Linux, sem GPU, sem PowerShell, sem DualSense (Chrome com SwiftShader)
 | PicosWeb, VoltaWeb, VisualWeb em GPU real | Não feito | Exigem Windows com GPU. |
 | Canteiro/retorno em Santo Amaro, Cidade Jardim e JK | Não feito | Decisão de design pendente. |
 | Arco em vias transversais | Não feito | |
+
+## Vegetação (pedido posterior)
+
+Folhagem com verdes mais saturados e escuros, copas das árvores da margem com 6 grupos de folhas (antes 4) e paleta menos pastel (`cidade.js`, `tiete.js`, `ibirapuera.js`). Captura: [v27-vegetacao.png](v27-vegetacao.png). **Não feito:** prédios mais parecidos com os de São Paulo e carros mais detalhados como nas fotos de referência. Exigem novos modelos/texturas de fachada e carroceria, e continuam procedurais e simples.

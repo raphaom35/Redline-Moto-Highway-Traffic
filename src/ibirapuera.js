@@ -195,7 +195,7 @@ function parkBuild(p,boards){
  }
  function tree(x,s,h){
   p(0x5c4530,x,h*.28,-s,.35,h*.63,.38,tube)
-  const tint=[0x9fca85,0xc7dc9f,0x85b699,0xaaba69,0xcdde95][Math.floor(rnd()*5)]
+  const tint=[0x74a455,0x8cb561,0x62965a,0x9aa653,0x7da36a][Math.floor(rnd()*5)]
   const a=rnd()*3
   for(let i=0;i<3;i++)p(tint,x,h*.76,-s,h*1.06,h*.97,1,crownPlane,0,a+i*1.047)
  }

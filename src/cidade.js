@@ -99,7 +99,7 @@ for(let i=0;i<154;i++){
   const a=firRandom()*Math.PI*2,r=Math.sqrt(firRandom())*52
   const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r
   const light=20+firRandom()*18+(cy-y)*.28+(256-y)*.056
-  brush.fillStyle='hsl('+(80+firRandom()*25)+',33%,'+light+'%)'
+  brush.fillStyle='hsl('+(78+firRandom()*34)+',46%,'+(light*.82)+'%)'
   brush.beginPath();brush.ellipse(x,y,3.5+firRandom()*8,2+firRandom()*3,a,0,Math.PI*2);brush.fill()
  }
 }

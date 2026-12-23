@@ -100,10 +100,10 @@ function bankTree(p,x,s){
  let seed=(Math.abs(x*6571+s*7817)*131)|0
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const height=5.3+random()*7.7,width=height*(.37+.48*random())
- const tint=[0xb6da93,0xa4c09e,0xe2d27b,0xadc773,0xb5b99c][Math.floor(random()*5)]
+ const tint=[0x7fae5c,0x6f9a55,0xb8b85a,0x8fb25a,0x86a678,0x5f8f4a][Math.floor(random()*5)]
  const base=random()*Math.PI
  p(0x694d38,x,height*.326,-s,.046*height,height*.68,.046*height,riverBranch)
- for(let j=0;j<4;j++){
+ for(let j=0;j<6;j++){
   const angle=base+j*2.4,reach=j===3?.025:width*(.16+random()*.21)
   const dx=reach*Math.cos(angle),dz=reach*Math.sin(angle)
   const y=height*(j===3?.94:.56+random()*.22),scale=width*(.62+random()*.43)
