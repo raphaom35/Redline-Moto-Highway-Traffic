@@ -153,7 +153,7 @@ function straightSP(c,dt){
   if(Math.abs(c.elevation)<2&&Math.abs(lat)<c.halfWidth+.7&&dx*c.dir>0&&dx*c.dir-1-c.l/2<gap){
    gap=dx*c.dir-1-c.l/2;leader=Math.max(0,b.v*Math.cos(b.sp.yaw-c.heading))
   }
-  if(closed&&!c.across&&(c.indexSP===1||c.indexSP===2)&&gap<1.4&&gap>-.25&&Math.abs(c.speed)<4.5&&
+  if(closed&&!c.across&&paulista.s.includes(end)&&gap<1.4&&gap>-.25&&Math.abs(c.speed)<4.5&&
      spPhase(false)===2&&b.t%24<5&&arcClear(c,end)){
    arcStart(c,end);return arcStep(c,dt)
   }
